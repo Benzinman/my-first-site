@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вадим — Vibe-разработчик</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #0f0c29;
+            padding: 40px 20px;
+            color: #1f2937;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== Анимированный фон ===== */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        /* Плавающие светящиеся пятна (blobs) */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            will-change: transform;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: #6366f1;
+            top: -150px;
+            left: -150px;
+            animation: float1 18s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 450px;
+            height: 450px;
+            background: #a855f7;
+            bottom: -150px;
+            right: -100px;
+            animation: float2 22s ease-in-out infinite;
+        }
+
+        .blob-3 {
+            width: 400px;
+            height: 400px;
+            background: #ec4899;
+            top: 40%;
+            left: 45%;
+            animation: float3 25s ease-in-out infinite;
+        }
+
+        .blob-4 {
+            width: 350px;
+            height: 350px;
+            background: #06b6d4;
+            bottom: 10%;
+            left: -100px;
+            animation: float4 20s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%      { transform: translate(180px, 120px) scale(1.15); }
+            66%      { transform: translate(-60px, 200px) scale(0.9); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%      { transform: translate(-160px, -120px) scale(1.2); }
+            66%      { transform: translate(80px, -200px) scale(0.95); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50%      { transform: translate(-30%, -70%) scale(1.3); }
+        }
+
+        @keyframes float4 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%      { transform: translate(250px, -150px) scale(1.1); }
+        }
+
+        /* Мелкие частицы */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(40px); opacity: 0; }
+        }
+
+        .particle:nth-child(1)  { left: 5%;  animation-duration: 14s; animation-delay: 0s;   width: 2px; height: 2px; }
+        .particle:nth-child(2)  { left: 12%; animation-duration: 18s; animation-delay: 2s; }
+        .particle:nth-child(3)  { left: 20%; animation-duration: 12s; animation-delay: 4s;   width: 4px; height: 4px; }
+        .particle:nth-child(4)  { left: 28%; animation-duration: 20s; animation-delay: 1s; }
+        .particle:nth-child(5)  { left: 35%; animation-duration: 16s; animation-delay: 5s;   width: 2px; height: 2px; }
+        .particle:nth-child(6)  { left: 42%; animation-duration: 22s; animation-delay: 3s; }
+        .particle:nth-child(7)  { left: 50%; animation-duration: 15s; animation-delay: 6s;   width: 4px; height: 4px; }
+        .particle:nth-child(8)  { left: 58%; animation-duration: 19s; animation-delay: 2s; }
+        .particle:nth-child(9)  { left: 65%; animation-duration: 13s; animation-delay: 7s;   width: 2px; height: 2px; }
+        .particle:nth-child(10) { left: 72%; animation-duration: 21s; animation-delay: 0s; }
+        .particle:nth-child(11) { left: 80%; animation-duration: 17s; animation-delay: 4s;   width: 3px; height: 3px; }
+        .particle:nth-child(12) { left: 88%; animation-duration: 23s; animation-delay: 1s; }
+        .particle:nth-child(13) { left: 95%; animation-duration: 14s; animation-delay: 6s;   width: 2px; height: 2px; }
+
+        /* ===== Обёртка страницы ===== */
+        .page {
+            margin: auto;
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 26px;
+        }
+
+        /* ===== Карточка ===== */
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 24px;
+            padding: 56px 44px 48px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.9s ease-out;
+            z-index: 1;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899, #06b6d4);
+            background-size: 200% 100%;
+            animation: gradientShift 4s linear infinite;
+        }
+
+        @keyframes gradientShift {
+            0%   { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ===== Шапка ===== */
+        .avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 22px;
+            border: 3px solid rgba(255, 255, 255, 0.18);
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            box-shadow: 0 10px 30px -5px rgba(139, 92, 246, 0.7);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 30px -5px rgba(139, 92, 246, 0.7); }
+            50%      { box-shadow: 0 10px 40px -2px rgba(168, 85, 247, 1); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc, #e9d5ff, #fbcfe8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== Общие стили секций ===== */
+        h2 {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: rgba(255, 255, 255, 0.55);
+            margin-bottom: 14px;
+        }
+
+        .about,
+        .skills {
+            margin-top: 32px;
+        }
+
+        /* ===== Обо мне ===== */
+        .about p {
+            font-size: 0.97rem;
+            line-height: 1.75;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* ===== Навыки ===== */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .skill {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 20px 10px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .skill:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(168, 85, 247, 0.55);
+            box-shadow: 0 12px 24px -12px rgba(168, 85, 247, 0.8);
+        }
+
+        .skill-icon {
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .skill-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.3;
+        }
+
+        /* ===== Кнопки ===== */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 36px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-position 0.6s ease, background-color 0.3s ease, border-color 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            background-position: 100% 100%;
+            box-shadow: 0 15px 35px -5px rgba(168, 85, 247, 0.9);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Вторичная кнопка — «призрачная» */
+        .btn-secondary {
+            color: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: none;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(168, 85, 247, 0.6);
+            box-shadow: 0 12px 28px -12px rgba(168, 85, 247, 0.9);
+        }
+
+        /* ===== Футер ===== */
+        .footer {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .footer-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.9);
+        }
+
+        /* ===== Адаптив ===== */
+        @media (max-width: 480px) {
+            body {
+                padding: 28px 16px;
+            }
+            .card {
+                padding: 40px 24px 36px;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .avatar {
+                width: 84px;
+                height: 84px;
+            }
+            .blob {
+                filter: blur(60px);
+            }
+            .skills-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .skill:last-child {
+                grid-column: 1 / -1;
+            }
+            .actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Уважаем настройку "уменьшить движение" */
+        @media (prefers-reduced-motion: reduce) {
+            .blob, .particle, .avatar, .card, .card::before {
+                animation: none !important;
+            }
+            .skill, .btn {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон -->
+    <div class="bg" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+        <div class="particles">
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+        </div>
+    </div>
+
+    <div class="page">
+        <!-- Карточка-визитка -->
+        <main class="card">
+            <header class="head">
+                <img
+                    class="avatar"
+                    src="https://picsum.photos/seed/vadim/200/200"
+                    alt="Аватар Вадима"
+                    width="96"
+                    height="96"
+                >
+                <h1>Вадим</h1>
+                <p class="subtitle">Начинающий Vibe-разработчик</p>
+            </header>
+
+            <section class="about">
+                <h2>Обо мне</h2>
+                <p>
+                    Учусь создавать современные сайты с помощью искусственного интеллекта.
+                    Исследую новые подходы к веб-разработке, где ИИ становится надёжным
+                    соавтором идей и кода. Мне нравится превращать идеи в живые интерфейсы
+                    за считанные минуты.
+                </p>
+            </section>
+
+            <section class="skills">
+                <h2>Навыки</h2>
+                <div class="skills-grid">
+                    <div class="skill">
+                        <span class="skill-icon">🧩</span>
+                        <span class="skill-name">HTML</span>
+                    </div>
+                    <div class="skill">
+                        <span class="skill-icon">🎨</span>
+                        <span class="skill-name">CSS</span>
+                    </div>
+                    <div class="skill">
+                        <span class="skill-icon">✨</span>
+                        <span class="skill-name">Промпт-инжиниринг</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="actions">
+                <a href="mailto:example@mail.com" class="btn">Связаться со мной</a>
+                <button type="button" id="luckyBtn" class="btn btn-secondary">
+                    🎲 Мне повезёт
+                </button>
+            </div>
+        </main>
+
+        <!-- Футер -->
+        <footer class="footer">
+            <span class="footer-dot"></span>
+            Сделано в Vibe Coding
+        </footer>
+    </div>
+
+    <script>
+        // Случайный запрос для кнопки «Мне повезёт»
+        const randomQueries = [
+            "как стать vibe-разработчиком",
+            "лучшие практики промпт-инжиниринга",
+            "красивые CSS-анимации примеры",
+            "что такое glassmorphism в дизайне",
+            "генеративный ИИ для веб-разработки",
+            "тренды веб-дизайна 2025",
+            "как нейросети пишут код",
+            "минимализм в UI дизайне",
+            "CSS backdrop-filter эффекты",
+            "советы начинающему фронтенд-разработчику",
+            "что почитать про промпт-инжиниринг",
+            "вдохновляющие одностраничные сайты"
+        ];
+
+        document.getElementById("luckyBtn").addEventListener("click", () => {
+            const query = randomQueries[Math.floor(Math.random() * randomQueries.length)];
+            const url = "https://www.google.com/search?q=" + encodeURIComponent(query);
+            window.open(url, "_blank", "noopener,noreferrer");
+        });
+    </script>
+</body>
+</html>
