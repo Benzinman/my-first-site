@@ -33,7 +33,6 @@
             background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
         }
 
-        /* Плавающие светящиеся пятна (blobs) */
         .blob {
             position: absolute;
             border-radius: 50%;
@@ -43,38 +42,27 @@
         }
 
         .blob-1 {
-            width: 500px;
-            height: 500px;
+            width: 500px; height: 500px;
             background: #6366f1;
-            top: -150px;
-            left: -150px;
+            top: -150px; left: -150px;
             animation: float1 18s ease-in-out infinite;
         }
-
         .blob-2 {
-            width: 450px;
-            height: 450px;
+            width: 450px; height: 450px;
             background: #a855f7;
-            bottom: -150px;
-            right: -100px;
+            bottom: -150px; right: -100px;
             animation: float2 22s ease-in-out infinite;
         }
-
         .blob-3 {
-            width: 400px;
-            height: 400px;
+            width: 400px; height: 400px;
             background: #ec4899;
-            top: 40%;
-            left: 45%;
+            top: 40%; left: 45%;
             animation: float3 25s ease-in-out infinite;
         }
-
         .blob-4 {
-            width: 350px;
-            height: 350px;
+            width: 350px; height: 350px;
             background: #06b6d4;
-            bottom: 10%;
-            left: -100px;
+            bottom: 10%; left: -100px;
             animation: float4 20s ease-in-out infinite;
         }
 
@@ -83,40 +71,33 @@
             33%      { transform: translate(180px, 120px) scale(1.15); }
             66%      { transform: translate(-60px, 200px) scale(0.9); }
         }
-
         @keyframes float2 {
             0%, 100% { transform: translate(0, 0) scale(1); }
             33%      { transform: translate(-160px, -120px) scale(1.2); }
             66%      { transform: translate(80px, -200px) scale(0.95); }
         }
-
         @keyframes float3 {
             0%, 100% { transform: translate(-50%, -50%) scale(1); }
             50%      { transform: translate(-30%, -70%) scale(1.3); }
         }
-
         @keyframes float4 {
             0%, 100% { transform: translate(0, 0) scale(1); }
             50%      { transform: translate(250px, -150px) scale(1.1); }
         }
 
-        /* Мелкие частицы */
         .particles {
             position: absolute;
             inset: 0;
             overflow: hidden;
         }
-
         .particle {
             position: absolute;
-            width: 3px;
-            height: 3px;
+            width: 3px; height: 3px;
             background: rgba(255, 255, 255, 0.7);
             border-radius: 50%;
             box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
             animation: rise linear infinite;
         }
-
         @keyframes rise {
             0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
             10%  { opacity: 1; }
@@ -165,33 +146,26 @@
             animation: fadeIn 0.9s ease-out;
             z-index: 1;
         }
-
         .card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             height: 3px;
             background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899, #06b6d4);
             background-size: 200% 100%;
             animation: gradientShift 4s linear infinite;
         }
-
         @keyframes gradientShift {
             0%   { background-position: 0% 0%; }
             100% { background-position: 200% 0%; }
         }
-
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(30px) scale(0.97); }
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* ===== Шапка ===== */
         .avatar {
-            width: 96px;
-            height: 96px;
+            width: 96px; height: 96px;
             border-radius: 50%;
             object-fit: cover;
             display: block;
@@ -201,7 +175,6 @@
             box-shadow: 0 10px 30px -5px rgba(139, 92, 246, 0.7);
             animation: pulse 3s ease-in-out infinite;
         }
-
         @keyframes pulse {
             0%, 100% { box-shadow: 0 10px 30px -5px rgba(139, 92, 246, 0.7); }
             50%      { box-shadow: 0 10px 40px -2px rgba(168, 85, 247, 1); }
@@ -217,7 +190,6 @@
             margin-bottom: 8px;
             letter-spacing: -1px;
         }
-
         .subtitle {
             font-size: 1.05rem;
             color: rgba(255, 255, 255, 0.75);
@@ -225,7 +197,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* ===== Общие стили секций ===== */
         h2 {
             font-size: 0.78rem;
             font-weight: 600;
@@ -234,26 +205,18 @@
             color: rgba(255, 255, 255, 0.55);
             margin-bottom: 14px;
         }
-
-        .about,
-        .skills {
-            margin-top: 32px;
-        }
-
-        /* ===== Обо мне ===== */
+        .about, .skills { margin-top: 32px; }
         .about p {
             font-size: 0.97rem;
             line-height: 1.75;
             color: rgba(255, 255, 255, 0.85);
         }
 
-        /* ===== Навыки ===== */
         .skills-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 12px;
         }
-
         .skill {
             display: flex;
             flex-direction: column;
@@ -266,19 +229,13 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
-
         .skill:hover {
             transform: translateY(-4px);
             background: rgba(255, 255, 255, 0.1);
             border-color: rgba(168, 85, 247, 0.55);
             box-shadow: 0 12px 24px -12px rgba(168, 85, 247, 0.8);
         }
-
-        .skill-icon {
-            font-size: 1.4rem;
-            line-height: 1;
-        }
-
+        .skill-icon { font-size: 1.4rem; line-height: 1; }
         .skill-name {
             font-size: 0.85rem;
             font-weight: 600;
@@ -295,7 +252,6 @@
             gap: 12px;
             margin-top: 36px;
         }
-
         .btn {
             display: inline-flex;
             align-items: center;
@@ -315,18 +271,16 @@
             transition: transform 0.3s ease, box-shadow 0.3s ease, background-position 0.6s ease, background-color 0.3s ease, border-color 0.3s ease;
             box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.6);
         }
-
         .btn:hover {
             transform: translateY(-3px);
             background-position: 100% 100%;
             box-shadow: 0 15px 35px -5px rgba(168, 85, 247, 0.9);
         }
-
-        .btn:active {
-            transform: translateY(-1px);
+        .btn:active { transform: translateY(-1px); }
+        .btn:focus-visible {
+            outline: 2px solid rgba(233, 213, 255, 0.9);
+            outline-offset: 3px;
         }
-
-        /* Вторичная кнопка — «призрачная» */
         .btn-secondary {
             color: rgba(255, 255, 255, 0.92);
             background: rgba(255, 255, 255, 0.06);
@@ -335,11 +289,196 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
-
         .btn-secondary:hover {
             background: rgba(255, 255, 255, 0.14);
             border-color: rgba(168, 85, 247, 0.6);
             box-shadow: 0 12px 28px -12px rgba(168, 85, 247, 0.9);
+        }
+
+        /* ===== Сообщение «Спасибо» ===== */
+        .thanks {
+            flex-basis: 100%;
+            margin-top: 4px;
+            padding: 13px 18px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.92);
+            background: rgba(168, 85, 247, 0.14);
+            border: 1px solid rgba(168, 85, 247, 0.38);
+            border-radius: 14px;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .thanks.show {
+            opacity: 1;
+            transform: none;
+        }
+        .thanks[hidden] { display: none; }
+
+        /* ===== Модальное окно ===== */
+        body.no-scroll { overflow: hidden; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 6, 24, 0.65);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 36px 32px 32px;
+            border-radius: 24px;
+            background: linear-gradient(160deg, rgba(58, 50, 124, 0.95), rgba(28, 24, 66, 0.96));
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
+            text-align: left;
+            transform: translateY(24px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.35s ease;
+        }
+        .modal-overlay.open .modal {
+            transform: none;
+            opacity: 1;
+        }
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899, #06b6d4);
+            background-size: 200% 100%;
+            animation: gradientShift 4s linear infinite;
+        }
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #a5b4fc, #e9d5ff, #fbcfe8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding-right: 40px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 14px;
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            line-height: 1;
+            font-family: inherit;
+            color: rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+        }
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            transform: rotate(90deg);
+        }
+        .modal-close:focus-visible {
+            outline: 2px solid rgba(233, 213, 255, 0.9);
+            outline-offset: 2px;
+        }
+
+        /* ===== Форма ===== */
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .field label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255, 255, 255, 0.55);
+        }
+        .field input,
+        .field textarea {
+            width: 100%;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+        .field input:focus,
+        .field textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(168, 85, 247, 0.75);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+        }
+        .field textarea {
+            min-height: 104px;
+            resize: vertical;
+        }
+
+        /* ===== Состояние ошибки ===== */
+        .field.has-error input,
+        .field.has-error textarea {
+            border-color: rgba(248, 113, 113, 0.85);
+            background: rgba(248, 113, 113, 0.07);
+        }
+        .field.has-error input:focus,
+        .field.has-error textarea:focus {
+            border-color: rgba(248, 113, 113, 0.95);
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+        }
+        .field-error {
+            font-size: 0.78rem;
+            color: #fca5a5;
+            line-height: 1.4;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.25s ease, opacity 0.25s ease;
+        }
+        .field.has-error .field-error {
+            max-height: 48px;
+            opacity: 1;
+        }
+
+        .form .btn {
+            width: 100%;
+            margin-top: 6px;
         }
 
         /* ===== Футер ===== */
@@ -358,10 +497,8 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
-
         .footer-dot {
-            width: 7px;
-            height: 7px;
+            width: 7px; height: 7px;
             border-radius: 50%;
             background: linear-gradient(135deg, #a855f7, #ec4899);
             box-shadow: 0 0 10px rgba(168, 85, 247, 0.9);
@@ -369,46 +506,22 @@
 
         /* ===== Адаптив ===== */
         @media (max-width: 480px) {
-            body {
-                padding: 28px 16px;
-            }
-            .card {
-                padding: 40px 24px 36px;
-                border-radius: 20px;
-            }
-            h1 {
-                font-size: 2rem;
-            }
-            .avatar {
-                width: 84px;
-                height: 84px;
-            }
-            .blob {
-                filter: blur(60px);
-            }
-            .skills-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .skill:last-child {
-                grid-column: 1 / -1;
-            }
-            .actions {
-                flex-direction: column;
-                width: 100%;
-            }
-            .btn {
-                width: 100%;
-            }
+            body { padding: 28px 16px; }
+            .card { padding: 40px 24px 36px; border-radius: 20px; }
+            h1 { font-size: 2rem; }
+            .avatar { width: 84px; height: 84px; }
+            .blob { filter: blur(60px); }
+            .skills-grid { grid-template-columns: repeat(2, 1fr); }
+            .skill:last-child { grid-column: 1 / -1; }
+            .actions { flex-direction: column; width: 100%; }
+            .actions > .btn { width: 100%; }
+            .modal { padding: 32px 22px 26px; border-radius: 20px; }
+            .modal-title { font-size: 1.3rem; }
         }
 
-        /* Уважаем настройку "уменьшить движение" */
         @media (prefers-reduced-motion: reduce) {
-            .blob, .particle, .avatar, .card, .card::before {
-                animation: none !important;
-            }
-            .skill, .btn {
-                transition: none !important;
-            }
+            .blob, .particle, .avatar, .card, .card::before, .modal::before { animation: none !important; }
+            .skill, .btn, .modal, .modal-overlay, .modal-close, .thanks, .field-error { transition: none !important; }
         }
     </style>
 </head>
@@ -437,15 +550,13 @@
     </div>
 
     <div class="page">
-        <!-- Карточка-визитка -->
         <main class="card">
             <header class="head">
                 <img
                     class="avatar"
                     src="https://picsum.photos/seed/vadim/200/200"
                     alt="Аватар Вадима"
-                    width="96"
-                    height="96"
+                    width="96" height="96"
                 >
                 <h1>Вадим</h1>
                 <p class="subtitle">Начинающий Vibe-разработчик</p>
@@ -480,22 +591,246 @@
             </section>
 
             <div class="actions">
-                <a href="mailto:example@mail.com" class="btn">Связаться со мной</a>
+                <button type="button" id="contactBtn" class="btn">Связаться со мной</button>
                 <button type="button" id="luckyBtn" class="btn btn-secondary">
                     🎲 Мне повезёт
                 </button>
+                <p id="thanks" class="thanks" role="status" aria-live="polite" hidden></p>
             </div>
         </main>
 
-        <!-- Футер -->
         <footer class="footer">
             <span class="footer-dot"></span>
             Сделано в Vibe Coding
         </footer>
     </div>
 
+    <!-- ===== Модальное окно ===== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть окно">
+                &times;
+            </button>
+
+            <h3 class="modal-title" id="modalTitle">Напишите мне</h3>
+
+            <form class="form" id="contactForm" novalidate>
+                <div class="field">
+                    <label for="name">Ваше имя</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Как к вам обращаться?"
+                        autocomplete="name"
+                        aria-describedby="nameError"
+                        required
+                    >
+                    <span class="field-error" id="nameError" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label for="email">Ваш email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        aria-describedby="emailError"
+                        required
+                    >
+                    <span class="field-error" id="emailError" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label for="message">Сообщение</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        placeholder="Расскажите, чем я могу помочь…"
+                        aria-describedby="messageError"
+                        required
+                    ></textarea>
+                    <span class="field-error" id="messageError" role="alert"></span>
+                </div>
+
+                <button type="submit" class="btn">Отправить</button>
+            </form>
+        </div>
+    </div>
+
     <script>
-        // Случайный запрос для кнопки «Мне повезёт»
+        /* =========================================================
+           1. Модальное окно «Связаться со мной»
+           ========================================================= */
+        const overlay    = document.getElementById('modalOverlay');
+        const modal      = overlay.querySelector('.modal');
+        const openBtn    = document.getElementById('contactBtn');
+        const closeBtn   = document.getElementById('modalClose');
+        const form       = document.getElementById('contactForm');
+        const nameInput  = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const msgInput   = document.getElementById('message');
+        const thanksEl   = document.getElementById('thanks');
+
+        let lastFocused = null;
+
+        function openModal() {
+            lastFocused = document.activeElement;
+            [nameInput, emailInput, msgInput].forEach(clearError);
+            overlay.classList.add('open');
+            document.body.classList.add('no-scroll');
+            setTimeout(() => nameInput.focus(), 120);
+        }
+
+        function closeModal() {
+            overlay.classList.remove('open');
+            document.body.classList.remove('no-scroll');
+            if (lastFocused && typeof lastFocused.focus === 'function') {
+                lastFocused.focus();
+            }
+        }
+
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('open')) {
+                closeModal();
+            }
+        });
+
+        overlay.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab' || !overlay.classList.contains('open')) return;
+            const focusables = modal.querySelectorAll(
+                'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])'
+            );
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last  = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
+
+        /* =========================================================
+           2. Валидация полей
+           ========================================================= */
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function setError(input, message) {
+            const field = input.closest('.field');
+            const errorEl = field.querySelector('.field-error');
+            field.classList.add('has-error');
+            errorEl.textContent = message;
+            input.setAttribute('aria-invalid', 'true');
+        }
+
+        function clearError(input) {
+            const field = input.closest('.field');
+            const errorEl = field.querySelector('.field-error');
+            field.classList.remove('has-error');
+            errorEl.textContent = '';
+            input.removeAttribute('aria-invalid');
+        }
+
+        function validateName() {
+            const value = nameInput.value.trim();
+            if (!value) {
+                setError(nameInput, 'Пожалуйста, введите имя');
+                return false;
+            }
+            clearError(nameInput);
+            return true;
+        }
+
+        function validateEmail() {
+            const value = emailInput.value.trim();
+            if (!value) {
+                setError(emailInput, 'Пожалуйста, введите email');
+                return false;
+            }
+            if (!emailRe.test(value)) {
+                setError(emailInput, 'Похоже, email некорректный — проверьте, пожалуйста');
+                return false;
+            }
+            clearError(emailInput);
+            return true;
+        }
+
+        function validateMessage() {
+            const value = msgInput.value.trim();
+            if (!value) {
+                setError(msgInput, 'Напишите пару слов — это важно');
+                return false;
+            }
+            clearError(msgInput);
+            return true;
+        }
+
+        // Живая валидация: как только поле стало корректным — ошибка исчезает
+        nameInput.addEventListener('input', () => {
+            if (nameInput.value.trim()) clearError(nameInput);
+        });
+        emailInput.addEventListener('input', () => {
+            if (emailRe.test(emailInput.value.trim())) clearError(emailInput);
+        });
+        msgInput.addEventListener('input', () => {
+            if (msgInput.value.trim()) clearError(msgInput);
+        });
+
+        // Проверка при уходе из поля — покажем ошибку, если что-то не так
+        nameInput.addEventListener('blur', validateName);
+        emailInput.addEventListener('blur', validateEmail);
+        msgInput.addEventListener('blur', validateMessage);
+
+        /* =========================================================
+           3. Отправка формы → сообщение «Спасибо»
+           ========================================================= */
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const okName    = validateName();
+            const okEmail   = validateEmail();
+            const okMessage = validateMessage();
+
+            // Не даём отправить, пока все три поля не пройдут проверку
+            if (!okName || !okEmail || !okMessage) {
+                if (!okName)        nameInput.focus();
+                else if (!okEmail)  emailInput.focus();
+                else                msgInput.focus();
+                return;
+            }
+
+            const name = nameInput.value.trim();
+
+            thanksEl.textContent =
+                'Спасибо, ' + name + '! Я получил ваше сообщение и свяжусь с вами.';
+
+            thanksEl.hidden = false;
+            thanksEl.classList.remove('show');
+            void thanksEl.offsetWidth;
+            thanksEl.classList.add('show');
+
+            form.reset();
+            [nameInput, emailInput, msgInput].forEach(clearError);
+            closeModal();
+
+            thanksEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        /* =========================================================
+           4. Кнопка «Мне повезёт»
+           ========================================================= */
         const randomQueries = [
             "как стать vibe-разработчиком",
             "лучшие практики промпт-инжиниринга",
