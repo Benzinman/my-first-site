@@ -61,6 +61,16 @@
             --error-bg: rgba(248, 113, 113, 0.08);
             --error-border: rgba(248, 113, 113, 0.6);
             --hint-color: #8b8ba7;
+            --priority-high-text: #dc2626;
+            --priority-high-bg: rgba(220, 38, 38, 0.12);
+            --priority-high-border: rgba(220, 38, 38, 0.35);
+            --priority-medium-text: #d97706;
+            --priority-medium-bg: rgba(217, 119, 6, 0.12);
+            --priority-medium-border: rgba(217, 119, 6, 0.35);
+            --priority-low-text: #059669;
+            --priority-low-bg: rgba(5, 150, 105, 0.12);
+            --priority-low-border: rgba(5, 150, 105, 0.35);
+            color-scheme: light;
         }
 
         [data-theme="dark"] {
@@ -106,6 +116,16 @@
             --error-bg: rgba(248, 113, 113, 0.07);
             --error-border: rgba(248, 113, 113, 0.85);
             --hint-color: rgba(255, 255, 255, 0.4);
+            --priority-high-text: #fca5a5;
+            --priority-high-bg: rgba(239, 68, 68, 0.16);
+            --priority-high-border: rgba(239, 68, 68, 0.4);
+            --priority-medium-text: #fcd34d;
+            --priority-medium-bg: rgba(245, 158, 11, 0.16);
+            --priority-medium-border: rgba(245, 158, 11, 0.4);
+            --priority-low-text: #6ee7b7;
+            --priority-low-bg: rgba(16, 185, 129, 0.16);
+            --priority-low-border: rgba(16, 185, 129, 0.4);
+            color-scheme: dark;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -390,13 +410,29 @@
             border-color: var(--error-border);
             box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
         }
+        .task-priority {
+            flex-shrink: 0;
+            padding: 12px 28px 12px 14px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--input-text);
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.4s ease;
+        }
+        .task-priority:focus {
+            outline: none;
+            border-color: rgba(168, 85, 247, 0.75);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+        }
         .btn-sm {
             padding: 12px 22px;
             font-size: 0.95rem;
             flex-shrink: 0;
         }
 
-        /* Сообщение об ошибке под полем задачи */
         .task-error {
             font-size: 0.82rem;
             color: var(--error-color);
@@ -417,7 +453,7 @@
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             text-align: left;
         }
         .task-counter {
@@ -447,6 +483,73 @@
         .task-clear-all:focus-visible { outline: 2px solid rgba(244, 63, 94, 0.7); outline-offset: 2px; }
         .task-clear-all[hidden] { display: none; }
 
+        /* Тулбар: фильтр + сортировка */
+        .tasks-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .task-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .filter-btn {
+            padding: 7px 14px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--skill-name);
+            background: var(--skill-bg);
+            border: 1px solid var(--skill-border);
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .filter-btn:hover {
+            background: var(--skill-hover-bg);
+            border-color: var(--skill-hover-border);
+        }
+        .filter-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-color: transparent;
+            box-shadow: 0 4px 12px -4px rgba(139, 92, 246, 0.6);
+        }
+        .filter-btn:focus-visible {
+            outline: 2px solid rgba(168, 85, 247, 0.9);
+            outline-offset: 2px;
+        }
+        .sort-btn {
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--btn-secondary-text);
+            background: var(--btn-secondary-bg);
+            border: 1px solid var(--btn-secondary-border);
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.4s ease;
+        }
+        .sort-btn:hover {
+            background: var(--btn-secondary-hover-bg);
+            border-color: var(--btn-secondary-hover-border);
+            transform: translateY(-1px);
+        }
+        .sort-btn:focus-visible {
+            outline: 2px solid rgba(168, 85, 247, 0.9);
+            outline-offset: 2px;
+        }
+
         .task-list {
             list-style: none;
             display: flex;
@@ -455,7 +558,7 @@
             text-align: left;
         }
         .task-list:empty::before {
-            content: 'Пока нет задач — добавьте первую ✨';
+            content: attr(data-empty);
             display: block;
             text-align: center;
             padding: 18px 14px;
@@ -476,6 +579,8 @@
             background: var(--skill-bg);
             border: 1px solid var(--skill-border);
             transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .task-item.task-item-new {
             animation: taskIn 0.3s ease-out;
         }
         @keyframes taskIn {
@@ -528,6 +633,19 @@
             outline-offset: 2px;
         }
 
+        /* Обёртка: строка с текстом+приоритетом и дата */
+        .task-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .task-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
         .task-text {
             flex: 1;
             min-width: 0;
@@ -543,6 +661,44 @@
             text-decoration: line-through;
             color: var(--hint-color);
             opacity: 0.65;
+        }
+
+        /* Цветная метка приоритета */
+        .task-priority-badge {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: capitalize;
+            letter-spacing: 0.03em;
+            border-radius: 999px;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+        .task-priority-badge.priority-high {
+            color: var(--priority-high-text);
+            background: var(--priority-high-bg);
+            border: 1px solid var(--priority-high-border);
+        }
+        .task-priority-badge.priority-medium {
+            color: var(--priority-medium-text);
+            background: var(--priority-medium-bg);
+            border: 1px solid var(--priority-medium-border);
+        }
+        .task-priority-badge.priority-low {
+            color: var(--priority-low-text);
+            background: var(--priority-low-bg);
+            border: 1px solid var(--priority-low-border);
+        }
+
+        .task-date {
+            font-size: 0.72rem;
+            line-height: 1.3;
+            color: var(--hint-color);
+            font-variant-numeric: tabular-nums;
+            transition: color 0.4s ease;
         }
 
         /* Поле редактирования */
@@ -857,8 +1013,13 @@
             .skill:last-child { grid-column: 1 / -1; }
             .actions { flex-direction: column; width: 100%; }
             .actions > .btn { width: 100%; }
-            .task-input-row { flex-direction: column; }
-            .btn-sm { width: 100%; }
+            .task-input-row { flex-wrap: wrap; }
+            .task-input { flex-basis: 100%; }
+            .btn-sm { flex: 1; }
+            .task-priority { flex: 1; }
+            .tasks-toolbar { flex-direction: column; align-items: stretch; }
+            .task-filter { justify-content: center; }
+            .sort-btn { width: 100%; }
             .modal { padding: 32px 22px 26px; border-radius: 20px; }
             .modal-title { font-size: 1.3rem; }
             .theme-toggle { top: 14px; right: 14px; width: 42px; height: 42px; }
@@ -866,14 +1027,16 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .blob, .particle, .avatar, .card, .card::before, .modal::before { animation: none !important; }
+            .blob, .particle, .avatar, .card, .card::before, .modal::before,
+            .task-item.task-item-new { animation: none !important; }
             .skill, .btn, .modal, .modal-overlay, .modal-close, .thanks,
             .greeting, .greeting-clear, .field-error, .name-hint, .task-error,
             .theme-toggle, .card, .footer, .subtitle, h2, .about p,
             .skill-name, .field label, .field input, .field textarea, .btn-secondary,
             .task-item, .task-delete, .task-input, .task-check, .task-clear-all, .task-text,
-            .task-edit-input, .task-list:empty::before, .bg { transition: none !important; }
-            .task-item { animation: none !important; }
+            .task-date, .task-edit-input, .task-list:empty::before, .bg,
+            .filter-btn, .sort-btn, .task-priority, .task-priority-badge
+            { transition: none !important; }
         }
     </style>
 </head>
@@ -960,6 +1123,11 @@
                             required
                             title="Минимум 3 символа"
                         >
+                        <select id="taskPriority" class="task-priority" aria-label="Приоритет задачи">
+                            <option value="высокий">🔴 Высокий</option>
+                            <option value="средний" selected>🟡 Средний</option>
+                            <option value="низкий">🟢 Низкий</option>
+                        </select>
                         <button type="submit" class="btn btn-sm">Добавить</button>
                     </div>
                     <span class="task-error" id="taskError" role="alert"></span>
@@ -970,6 +1138,16 @@
                     <button type="button" class="task-clear-all" id="taskClearAll" hidden>
                         Удалить все задачи
                     </button>
+                </div>
+
+                <div class="tasks-toolbar">
+                    <div class="task-filter" role="group" aria-label="Фильтр задач">
+                        <button type="button" class="filter-btn active" data-filter="all">Все</button>
+                        <button type="button" class="filter-btn" data-filter="active">Активные</button>
+                        <button type="button" class="filter-btn" data-filter="done">Выполненные</button>
+                    </div>
+                    <button type="button" class="sort-btn" id="taskSortBtn"
+                            aria-label="Переключить сортировку">↓ Сначала новые</button>
                 </div>
 
                 <ul class="task-list" id="taskList"></ul>
@@ -1276,34 +1454,48 @@
         });
 
         /* =========================================================
-           8. Мои задачи
+           8. Мои задачи — приоритет, сортировка, фильтр
            ========================================================= */
         const TASKS_KEY    = 'tasks';
+        const SORT_KEY     = 'tasksSort';
         const taskForm     = document.getElementById('taskForm');
         const taskInput    = document.getElementById('taskInput');
+        const taskPriority = document.getElementById('taskPriority');
         const taskList     = document.getElementById('taskList');
         const taskCounter  = document.getElementById('taskCounter');
         const taskClearAll = document.getElementById('taskClearAll');
         const taskError    = document.getElementById('taskError');
+        const taskSortBtn  = document.getElementById('taskSortBtn');
+        const filterBtns   = Array.from(document.querySelectorAll('.filter-btn'));
 
+        const PRIORITIES = ['высокий', 'средний', 'низкий'];
+
+        // Состояние представления
+        let sortOrder    = (lsGet(SORT_KEY) === 'oldest') ? 'oldest' : 'newest';
+        let filterStatus = 'all';  // 'all' | 'active' | 'done'
+
+        /**
+         * Задача — объект:
+         * {
+         *   id:        "уникальный идентификатор",
+         *   text:      "текст задачи",
+         *   done:      false,
+         *   createdAt: "2026-12-15",
+         *   priority:  "высокий" | "средний" | "низкий"
+         * }
+         */
         let tasks = [];
 
-        function loadTasks() {
-            try {
-                const raw = lsGet(TASKS_KEY);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [];
-                return parsed
-                    .filter(t => t && typeof t.text === 'string' && typeof t.id === 'string')
-                    .map(t => ({ id: t.id, text: t.text, done: !!t.done }));
-            } catch (e) {
-                return [];
-            }
+        function makeDate() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return yyyy + '-' + mm + '-' + dd;
         }
 
-        function saveTasks() {
-            try { lsSet(TASKS_KEY, JSON.stringify(tasks)); } catch (e) {}
+        function makeId() {
+            return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
         }
 
         function escapeHtml(str) {
@@ -1315,13 +1507,90 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function makeId() {
-            return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+        function normalizePriority(p) {
+            return PRIORITIES.includes(p) ? p : 'средний';
+        }
+
+        // Загрузка + миграция старых данных
+        function loadTasks() {
+            try {
+                const raw = lsGet(TASKS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed
+                    .filter(t => t && typeof t.text === 'string' && typeof t.id === 'string')
+                    .map(t => ({
+                        id: t.id,
+                        text: t.text,
+                        done: !!t.done,
+                        createdAt: (typeof t.createdAt === 'string' && t.createdAt)
+                            ? t.createdAt
+                            : makeDate(),
+                        priority: normalizePriority(t.priority)
+                    }));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveTasks() {
+            try { lsSet(TASKS_KEY, JSON.stringify(tasks)); } catch (e) {}
+        }
+
+        // Фильтрация + сортировка для отображения
+        function getVisibleTasks() {
+            let list = tasks.slice();
+
+            if (filterStatus === 'done') {
+                list = list.filter(t => t.done);
+            } else if (filterStatus === 'active') {
+                list = list.filter(t => !t.done);
+            }
+
+            list.sort((a, b) => {
+                const cmp = a.createdAt.localeCompare(b.createdAt);
+                return sortOrder === 'newest' ? -cmp : cmp;
+            });
+
+            return list;
         }
 
         function updateCounter() {
-            taskCounter.textContent = 'Всего задач: ' + tasks.length;
-            taskClearAll.hidden = tasks.length === 0;
+            const total = tasks.length;
+            taskClearAll.hidden = total === 0;
+
+            if (filterStatus === 'all') {
+                taskCounter.textContent = 'Всего задач: ' + total;
+            } else if (filterStatus === 'done') {
+                const doneCount = tasks.filter(t => t.done).length;
+                taskCounter.textContent = 'Выполнено: ' + doneCount + ' из ' + total;
+            } else {
+                const activeCount = tasks.filter(t => !t.done).length;
+                taskCounter.textContent = 'Активных: ' + activeCount + ' из ' + total;
+            }
+        }
+
+        function updateEmptyState() {
+            if (taskList.children.length === 0) {
+                if (tasks.length === 0) {
+                    taskList.dataset.empty = 'Пока нет задач — добавьте первую ✨';
+                } else if (filterStatus === 'done') {
+                    taskList.dataset.empty = 'Пока нет выполненных задач';
+                } else if (filterStatus === 'active') {
+                    taskList.dataset.empty = 'Все задачи выполнены 🎉';
+                } else {
+                    taskList.dataset.empty = 'Пока нет задач — добавьте первую ✨';
+                }
+            } else {
+                delete taskList.dataset.empty;
+            }
+        }
+
+        function updateSortButton() {
+            taskSortBtn.textContent = (sortOrder === 'newest')
+                ? '↓ Сначала новые'
+                : '↑ Сначала старые';
         }
 
         /* --- Ошибка валидации поля задачи --- */
@@ -1338,32 +1607,25 @@
             taskInput.removeAttribute('aria-invalid');
         }
 
-        // Вспомогательная проверка: есть ли уже задача с таким текстом (без учёта регистра)
         function hasDuplicate(text) {
             const lower = text.toLowerCase();
             return tasks.some(t => t.text.toLowerCase() === lower);
         }
 
-        // Браузерная валидация (required + minlength) — перехватываем её «пузырь»
-        // и показываем наш текст в едином стиле.
+        // Браузерная валидация (required + minlength)
         taskInput.addEventListener('invalid', (e) => {
             e.preventDefault();
             if (taskInput.validity.tooShort) {
                 showTaskError('Задача должна содержать минимум 3 символа');
-            } else if (taskInput.validity.valueMissing) {
-                showTaskError('Введите текст задачи');
             } else {
                 showTaskError('Введите текст задачи');
             }
         });
-
-        // Как только пользователь начинает печатать — прячем ошибку,
-        // при повторной отправке она пересчитается заново.
         taskInput.addEventListener('input', () => {
             if (taskInput.value.trim()) clearTaskError();
         });
 
-        // Режим редактирования (двойной клик по тексту)
+        /* --- Редактирование по двойному клику --- */
         function startEdit(li, task) {
             const textEl = li.querySelector('.task-text');
             if (!textEl) return;
@@ -1375,7 +1637,7 @@
             input.maxLength = 200;
             input.setAttribute('aria-label', 'Редактировать задачу');
 
-            li.replaceChild(input, textEl);
+            textEl.parentNode.replaceChild(input, textEl);
             input.focus();
             input.select();
 
@@ -1397,34 +1659,41 @@
                 newSpan.textContent = task.text;
                 newSpan.title = 'Двойной клик для редактирования';
                 newSpan.addEventListener('dblclick', () => startEdit(li, task));
-                li.replaceChild(newSpan, input);
+                input.parentNode.replaceChild(newSpan, input);
             };
 
             input.addEventListener('blur', () => finish(true));
             input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    finish(true);
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    finish(false);
-                }
+                if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+                else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
             });
         }
 
-        // Создание элемента <li> для задачи
+        /* --- Создание элемента <li> для задачи --- */
         function createTaskElement(task) {
             const li = document.createElement('li');
             li.className = 'task-item';
             li.dataset.id = task.id;
+
+            const prioClass =
+                task.priority === 'высокий' ? 'priority-high' :
+                task.priority === 'низкий'  ? 'priority-low'  :
+                                              'priority-medium';
 
             li.innerHTML = `
                 <input type="checkbox" class="task-check"
                        ${task.done ? 'checked' : ''}
                        aria-label="Отметить выполненной"
                        title="Отметить выполненной">
-                <span class="task-text${task.done ? ' done' : ''}"
-                      title="Двойной клик для редактирования">${escapeHtml(task.text)}</span>
+                <div class="task-body">
+                    <div class="task-title-row">
+                        <span class="task-text${task.done ? ' done' : ''}"
+                              title="Двойной клик для редактирования">${escapeHtml(task.text)}</span>
+                        <span class="task-priority-badge ${prioClass}"
+                              title="Приоритет">${escapeHtml(task.priority)}</span>
+                    </div>
+                    <span class="task-date" title="Дата создания">📅 ${escapeHtml(task.createdAt)}</span>
+                </div>
                 <button type="button" class="task-delete" aria-label="Удалить задачу">Удалить</button>
             `;
 
@@ -1437,6 +1706,13 @@
                 const span = li.querySelector('.task-text');
                 if (span) span.classList.toggle('done', task.done);
                 saveTasks();
+
+                // Если включён фильтр — задача может «выпасть» из текущего вида
+                if (filterStatus !== 'all') {
+                    li.remove();
+                    updateCounter();
+                    updateEmptyState();
+                }
             });
 
             textEl.addEventListener('dblclick', () => startEdit(li, task));
@@ -1446,74 +1722,108 @@
                 saveTasks();
                 li.remove();
                 updateCounter();
+                updateEmptyState();
             });
 
             return li;
         }
 
-        function renderAllTasks() {
+        function renderList(newlyAddedId = null) {
             taskList.innerHTML = '';
-            tasks.forEach(task => {
-                taskList.appendChild(createTaskElement(task));
+            const visible = getVisibleTasks();
+            visible.forEach(task => {
+                const li = createTaskElement(task);
+                if (newlyAddedId && task.id === newlyAddedId) {
+                    li.classList.add('task-item-new');
+                }
+                taskList.appendChild(li);
             });
             updateCounter();
+            updateEmptyState();
         }
 
-        // Добавление новой задачи
+        /* --- Добавление новой задачи --- */
         taskForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
             const text = taskInput.value.trim();
 
-            // 1. Пустое или состоит только из пробелов
             if (!text) {
                 showTaskError('Введите текст задачи');
                 taskInput.focus();
                 return;
             }
-
-            // 2. Минимальная длина — 3 символа
             if (text.length < 3) {
                 showTaskError('Задача должна содержать минимум 3 символа');
                 taskInput.focus();
                 return;
             }
-
-            // 3. Запрет дубликатов (сравнение без учёта регистра)
             if (hasDuplicate(text)) {
                 showTaskError('Такая задача уже есть');
                 taskInput.focus();
                 return;
             }
 
-            // Успешное добавление — убираем ошибку (если была)
             clearTaskError();
 
-            const task = { id: makeId(), text, done: false };
+            // Если активен фильтр «выполненные» — новая задача (не выполненная) была бы скрыта,
+            // поэтому мягко возвращаем фильтр на «Все», чтобы пользователь увидел результат.
+            if (filterStatus === 'done') {
+                filterStatus = 'all';
+                filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+            }
+
+            const task = {
+                id: makeId(),
+                text: text,
+                done: false,
+                createdAt: makeDate(),
+                priority: normalizePriority(taskPriority.value)
+            };
+
             tasks.push(task);
             saveTasks();
-            taskList.appendChild(createTaskElement(task));
-            updateCounter();
+            renderList(task.id);
 
             taskInput.value = '';
+            taskPriority.value = 'средний';
             taskInput.focus();
         });
 
-        // Очистка всего списка
+        /* --- Очистка всего списка --- */
         taskClearAll.addEventListener('click', () => {
             if (!tasks.length) return;
             tasks = [];
             saveTasks();
             taskList.innerHTML = '';
             updateCounter();
+            updateEmptyState();
+        });
+
+        /* --- Сортировка: клик по кнопке --- */
+        taskSortBtn.addEventListener('click', () => {
+            sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+            lsSet(SORT_KEY, sortOrder);
+            updateSortButton();
+            renderList();
+        });
+
+        /* --- Фильтр: клик по кнопкам --- */
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterStatus = btn.dataset.filter;
+                filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+                renderList();
+            });
         });
 
         /* =========================================================
            9. Инициализация
            ========================================================= */
         updateGreeting();
+        updateSortButton();
         tasks = loadTasks();
-        renderAllTasks();
+        renderList();
     </script>
 </body>
 </html>
