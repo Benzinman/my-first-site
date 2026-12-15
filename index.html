@@ -70,6 +70,14 @@
             --priority-low-text: #059669;
             --priority-low-bg: rgba(5, 150, 105, 0.12);
             --priority-low-border: rgba(5, 150, 105, 0.35);
+            /* Просроченные задачи */
+            --overdue-bg: rgba(239, 68, 68, 0.06);
+            --overdue-border: rgba(239, 68, 68, 0.28);
+            --overdue-hover-bg: rgba(239, 68, 68, 0.1);
+            --overdue-hover-border: rgba(239, 68, 68, 0.5);
+            --overdue-text: #dc2626;
+            --overdue-badge-bg: rgba(239, 68, 68, 0.14);
+            --overdue-badge-border: rgba(239, 68, 68, 0.4);
             color-scheme: light;
         }
 
@@ -125,6 +133,14 @@
             --priority-low-text: #6ee7b7;
             --priority-low-bg: rgba(16, 185, 129, 0.16);
             --priority-low-border: rgba(16, 185, 129, 0.4);
+            /* Просроченные задачи */
+            --overdue-bg: rgba(239, 68, 68, 0.08);
+            --overdue-border: rgba(239, 68, 68, 0.35);
+            --overdue-hover-bg: rgba(239, 68, 68, 0.12);
+            --overdue-hover-border: rgba(239, 68, 68, 0.55);
+            --overdue-text: #fca5a5;
+            --overdue-badge-bg: rgba(239, 68, 68, 0.18);
+            --overdue-badge-border: rgba(239, 68, 68, 0.45);
             color-scheme: dark;
         }
 
@@ -525,8 +541,10 @@
             outline: 2px solid rgba(168, 85, 247, 0.9);
             outline-offset: 2px;
         }
-        .sort-btn {
-            padding: 8px 14px;
+
+        /* Выпадающий список сортировки */
+        .sort-select {
+            padding: 8px 28px 8px 14px;
             font-family: inherit;
             font-size: 0.8rem;
             font-weight: 600;
@@ -535,19 +553,18 @@
             border: 1px solid var(--btn-secondary-border);
             border-radius: 999px;
             cursor: pointer;
-            white-space: nowrap;
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.4s ease;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.4s ease, box-shadow 0.2s ease;
         }
-        .sort-btn:hover {
+        .sort-select:hover {
             background: var(--btn-secondary-hover-bg);
             border-color: var(--btn-secondary-hover-border);
-            transform: translateY(-1px);
         }
-        .sort-btn:focus-visible {
-            outline: 2px solid rgba(168, 85, 247, 0.9);
-            outline-offset: 2px;
+        .sort-select:focus {
+            outline: none;
+            border-color: rgba(168, 85, 247, 0.75);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
         }
 
         .task-list {
@@ -592,6 +609,18 @@
             border-color: var(--skill-hover-border);
         }
 
+        /* 🔴 Просроченная задача (старше 7 дней и не выполнена) */
+        .task-item.overdue {
+            background: var(--overdue-bg);
+            border-color: var(--overdue-border);
+            border-left: 3px solid var(--overdue-text);
+        }
+        .task-item.overdue:hover {
+            background: var(--overdue-hover-bg);
+            border-color: var(--overdue-hover-border);
+            border-left-color: var(--overdue-text);
+        }
+
         /* Квадратик-чекбокс */
         .task-check {
             appearance: none;
@@ -633,13 +662,13 @@
             outline-offset: 2px;
         }
 
-        /* Обёртка: строка с текстом+приоритетом и дата */
+        /* Обёртка: заголовок с текстом+приоритетом, ниже — дата и «сколько прошло» */
         .task-body {
             flex: 1;
             min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 4px;
         }
         .task-title-row {
             display: flex;
@@ -693,12 +722,53 @@
             border: 1px solid var(--priority-low-border);
         }
 
+        /* Дата + «сколько прошло» + метка «просрочено» */
+        .task-date-row {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+        }
         .task-date {
             font-size: 0.72rem;
             line-height: 1.3;
             color: var(--hint-color);
             font-variant-numeric: tabular-nums;
             transition: color 0.4s ease;
+        }
+        .task-ago {
+            font-size: 0.72rem;
+            line-height: 1.3;
+            color: var(--hint-color);
+            font-variant-numeric: tabular-nums;
+            transition: color 0.3s ease, font-weight 0.3s ease;
+        }
+        /* Если задача выполнена — «сколько прошло» не показываем */
+        .task-item.is-done .task-ago { display: none; }
+
+        /* Метка «Просрочено» — видна только у просроченных задач */
+        .task-overdue-badge {
+            display: none;
+            align-items: center;
+            padding: 2px 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--overdue-text);
+            background: var(--overdue-badge-bg);
+            border: 1px solid var(--overdue-badge-border);
+            border-radius: 999px;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+        .task-item.overdue .task-overdue-badge {
+            display: inline-flex;
+        }
+        /* «N дней назад» у просроченной задачи — красный и жирный */
+        .task-item.overdue .task-ago {
+            color: var(--overdue-text);
+            font-weight: 600;
         }
 
         /* Поле редактирования */
@@ -1019,7 +1089,7 @@
             .task-priority { flex: 1; }
             .tasks-toolbar { flex-direction: column; align-items: stretch; }
             .task-filter { justify-content: center; }
-            .sort-btn { width: 100%; }
+            .sort-select { width: 100%; }
             .modal { padding: 32px 22px 26px; border-radius: 20px; }
             .modal-title { font-size: 1.3rem; }
             .theme-toggle { top: 14px; right: 14px; width: 42px; height: 42px; }
@@ -1034,8 +1104,10 @@
             .theme-toggle, .card, .footer, .subtitle, h2, .about p,
             .skill-name, .field label, .field input, .field textarea, .btn-secondary,
             .task-item, .task-delete, .task-input, .task-check, .task-clear-all, .task-text,
-            .task-date, .task-edit-input, .task-list:empty::before, .bg,
-            .filter-btn, .sort-btn, .task-priority, .task-priority-badge
+            .task-date, .task-ago, .task-date-row, .task-edit-input,
+            .task-overdue-badge,
+            .task-list:empty::before, .bg, .filter-btn, .sort-select,
+            .task-priority, .task-priority-badge
             { transition: none !important; }
         }
     </style>
@@ -1146,8 +1218,10 @@
                         <button type="button" class="filter-btn" data-filter="active">Активные</button>
                         <button type="button" class="filter-btn" data-filter="done">Выполненные</button>
                     </div>
-                    <button type="button" class="sort-btn" id="taskSortBtn"
-                            aria-label="Переключить сортировку">↓ Сначала новые</button>
+                    <select id="taskSortSelect" class="sort-select" aria-label="Сортировка задач">
+                        <option value="newest">↓ Сначала новые</option>
+                        <option value="oldest">↑ Сначала старые</option>
+                    </select>
                 </div>
 
                 <ul class="task-list" id="taskList"></ul>
@@ -1454,7 +1528,7 @@
         });
 
         /* =========================================================
-           8. Мои задачи — приоритет, сортировка, фильтр
+           8. Мои задачи — приоритет, сортировка, фильтр, даты, просрочка
            ========================================================= */
         const TASKS_KEY    = 'tasks';
         const SORT_KEY     = 'tasksSort';
@@ -1465,12 +1539,12 @@
         const taskCounter  = document.getElementById('taskCounter');
         const taskClearAll = document.getElementById('taskClearAll');
         const taskError    = document.getElementById('taskError');
-        const taskSortBtn  = document.getElementById('taskSortBtn');
+        const taskSortSelect = document.getElementById('taskSortSelect');
         const filterBtns   = Array.from(document.querySelectorAll('.filter-btn'));
 
-        const PRIORITIES = ['высокий', 'средний', 'низкий'];
+        const PRIORITIES  = ['высокий', 'средний', 'низкий'];
+        const OVERDUE_DAYS = 7;   // «старше 7 дней» = overdue
 
-        // Состояние представления
         let sortOrder    = (lsGet(SORT_KEY) === 'oldest') ? 'oldest' : 'newest';
         let filterStatus = 'all';  // 'all' | 'active' | 'done'
 
@@ -1480,12 +1554,13 @@
          *   id:        "уникальный идентификатор",
          *   text:      "текст задачи",
          *   done:      false,
-         *   createdAt: "2026-12-15",
+         *   createdAt: "2026-12-15",         // ISO-строка
          *   priority:  "высокий" | "средний" | "низкий"
          * }
          */
         let tasks = [];
 
+        /* --- Даты --- */
         function makeDate() {
             const d = new Date();
             const yyyy = d.getFullYear();
@@ -1494,10 +1569,66 @@
             return yyyy + '-' + mm + '-' + dd;
         }
 
+        // Парсим "YYYY-MM-DD" в локальную полночь (не UTC — иначе дата «съезжает»)
+        function parseIsoDate(iso) {
+            if (typeof iso !== 'string') return new Date();
+            const parts = iso.split('-');
+            if (parts.length !== 3) return new Date();
+            const y = Number(parts[0]);
+            const m = Number(parts[1]);
+            const d = Number(parts[2]);
+            if (!y || !m || !d) return new Date();
+            return new Date(y, m - 1, d);
+        }
+
+        // "15 декабря 2026" — через toLocaleDateString('ru-RU', ...) + убираем " г."
+        function formatCreatedAt(iso) {
+            const date = parseIsoDate(iso);
+            return date.toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).replace(/\s*г\.\s*$/, '');
+        }
+
+        // Правильные русские формы: "день", "дня", "дней"
+        function pluralDays(n) {
+            const n10 = n % 10;
+            const n100 = n % 100;
+            if (n10 === 1 && n100 !== 11) return 'день';
+            if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return 'дня';
+            return 'дней';
+        }
+
+        // Сколько полных дней прошло с createdAt (0 для «сегодня»)
+        function daysSince(iso) {
+            const created = parseIsoDate(iso);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            created.setHours(0, 0, 0, 0);
+            const msPerDay = 24 * 60 * 60 * 1000;
+            let diff = Math.round((today - created) / msPerDay);
+            if (diff < 0) diff = 0;
+            return diff;
+        }
+
+        // "сегодня" | "1 день назад" | "3 дня назад" | "5 дней назад"
+        function daysAgoText(iso) {
+            const diff = daysSince(iso);
+            if (diff === 0) return 'сегодня';
+            return diff + ' ' + pluralDays(diff) + ' назад';
+        }
+
+        // Просрочена ли задача: не выполнена И старше 7 дней
+        function isOverdue(task) {
+            if (!task || task.done) return false;
+            return daysSince(task.createdAt) > OVERDUE_DAYS;
+        }
+
+        /* --- Утилиты --- */
         function makeId() {
             return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
         }
-
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -1506,12 +1637,10 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
         }
-
         function normalizePriority(p) {
             return PRIORITIES.includes(p) ? p : 'средний';
         }
 
-        // Загрузка + миграция старых данных
         function loadTasks() {
             try {
                 const raw = lsGet(TASKS_KEY);
@@ -1533,33 +1662,27 @@
                 return [];
             }
         }
-
         function saveTasks() {
             try { lsSet(TASKS_KEY, JSON.stringify(tasks)); } catch (e) {}
         }
 
-        // Фильтрация + сортировка для отображения
         function getVisibleTasks() {
             let list = tasks.slice();
-
             if (filterStatus === 'done') {
                 list = list.filter(t => t.done);
             } else if (filterStatus === 'active') {
                 list = list.filter(t => !t.done);
             }
-
             list.sort((a, b) => {
                 const cmp = a.createdAt.localeCompare(b.createdAt);
                 return sortOrder === 'newest' ? -cmp : cmp;
             });
-
             return list;
         }
 
         function updateCounter() {
             const total = tasks.length;
             taskClearAll.hidden = total === 0;
-
             if (filterStatus === 'all') {
                 taskCounter.textContent = 'Всего задач: ' + total;
             } else if (filterStatus === 'done') {
@@ -1587,13 +1710,7 @@
             }
         }
 
-        function updateSortButton() {
-            taskSortBtn.textContent = (sortOrder === 'newest')
-                ? '↓ Сначала новые'
-                : '↑ Сначала старые';
-        }
-
-        /* --- Ошибка валидации поля задачи --- */
+        /* --- Ошибка валидации --- */
         function showTaskError(message) {
             taskError.textContent = message;
             taskError.classList.add('show');
@@ -1606,13 +1723,11 @@
             taskInput.classList.remove('has-error');
             taskInput.removeAttribute('aria-invalid');
         }
-
         function hasDuplicate(text) {
             const lower = text.toLowerCase();
             return tasks.some(t => t.text.toLowerCase() === lower);
         }
 
-        // Браузерная валидация (required + minlength)
         taskInput.addEventListener('invalid', (e) => {
             e.preventDefault();
             if (taskInput.validity.tooShort) {
@@ -1669,16 +1784,22 @@
             });
         }
 
-        /* --- Создание элемента <li> для задачи --- */
+        /* --- Создание <li> --- */
         function createTaskElement(task) {
             const li = document.createElement('li');
-            li.className = 'task-item';
+            const overdue = isOverdue(task);
+            li.className = 'task-item'
+                + (task.done ? ' is-done' : '')
+                + (overdue ? ' overdue' : '');
             li.dataset.id = task.id;
 
             const prioClass =
                 task.priority === 'высокий' ? 'priority-high' :
                 task.priority === 'низкий'  ? 'priority-low'  :
                                               'priority-medium';
+
+            const prettyDate = formatCreatedAt(task.createdAt);
+            const agoText = daysAgoText(task.createdAt);
 
             li.innerHTML = `
                 <input type="checkbox" class="task-check"
@@ -1692,7 +1813,12 @@
                         <span class="task-priority-badge ${prioClass}"
                               title="Приоритет">${escapeHtml(task.priority)}</span>
                     </div>
-                    <span class="task-date" title="Дата создания">📅 ${escapeHtml(task.createdAt)}</span>
+                    <span class="task-date-row">
+                        <span class="task-date" title="Дата создания">📅 ${escapeHtml(prettyDate)}</span>
+                        <span class="task-ago" title="Прошло с момента создания">· ${escapeHtml(agoText)}</span>
+                        <span class="task-overdue-badge"
+                              title="Не выполнена более ${OVERDUE_DAYS} дней">⚠️ Просрочено</span>
+                    </span>
                 </div>
                 <button type="button" class="task-delete" aria-label="Удалить задачу">Удалить</button>
             `;
@@ -1703,11 +1829,13 @@
 
             checkEl.addEventListener('change', () => {
                 task.done = checkEl.checked;
+                li.classList.toggle('is-done', task.done);
+                // при смене статуса пересчитываем «просрочено»
+                li.classList.toggle('overdue', isOverdue(task));
                 const span = li.querySelector('.task-text');
                 if (span) span.classList.toggle('done', task.done);
                 saveTasks();
 
-                // Если включён фильтр — задача может «выпасть» из текущего вида
                 if (filterStatus !== 'all') {
                     li.remove();
                     updateCounter();
@@ -1742,7 +1870,7 @@
             updateEmptyState();
         }
 
-        /* --- Добавление новой задачи --- */
+        /* --- Добавление задачи --- */
         taskForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
@@ -1766,8 +1894,7 @@
 
             clearTaskError();
 
-            // Если активен фильтр «выполненные» — новая задача (не выполненная) была бы скрыта,
-            // поэтому мягко возвращаем фильтр на «Все», чтобы пользователь увидел результат.
+            // Если активен фильтр «выполненные» — новая (невыполненная) задача была бы скрыта.
             if (filterStatus === 'done') {
                 filterStatus = 'all';
                 filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
@@ -1800,15 +1927,14 @@
             updateEmptyState();
         });
 
-        /* --- Сортировка: клик по кнопке --- */
-        taskSortBtn.addEventListener('click', () => {
-            sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+        /* --- Сортировка через выпадающий список --- */
+        taskSortSelect.addEventListener('change', () => {
+            sortOrder = taskSortSelect.value === 'oldest' ? 'oldest' : 'newest';
             lsSet(SORT_KEY, sortOrder);
-            updateSortButton();
             renderList();
         });
 
-        /* --- Фильтр: клик по кнопкам --- */
+        /* --- Фильтр --- */
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterStatus = btn.dataset.filter;
@@ -1821,7 +1947,7 @@
            9. Инициализация
            ========================================================= */
         updateGreeting();
-        updateSortButton();
+        taskSortSelect.value = sortOrder;
         tasks = loadTasks();
         renderList();
     </script>
