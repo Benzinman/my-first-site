@@ -270,7 +270,7 @@
             transition: color 0.4s ease;
         }
 
-        /* ===== Приветствие с сохранённым именем ===== */
+        /* ===== Приветствие ===== */
         .greeting {
             display: inline-flex;
             align-items: center;
@@ -290,38 +290,18 @@
                         background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
         }
         .greeting[hidden] { display: none; }
-        .greeting.show {
-            opacity: 1;
-            transform: none;
-        }
+        .greeting.show { opacity: 1; transform: none; }
         .greeting-clear {
             width: 22px; height: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            font-family: inherit;
-            font-size: 1.05rem;
-            line-height: 1;
-            color: inherit;
-            background: transparent;
-            border: none;
-            border-radius: 50%;
-            cursor: pointer;
-            opacity: 0.65;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0; font-family: inherit; font-size: 1.05rem; line-height: 1;
+            color: inherit; background: transparent; border: none; border-radius: 50%;
+            cursor: pointer; opacity: 0.65;
             transition: opacity 0.2s ease, background 0.2s ease;
         }
-        .greeting-clear:hover {
-            opacity: 1;
-            background: rgba(0, 0, 0, 0.08);
-        }
-        [data-theme="dark"] .greeting-clear:hover {
-            background: rgba(255, 255, 255, 0.12);
-        }
-        .greeting-clear:focus-visible {
-            outline: 2px solid rgba(168, 85, 247, 0.9);
-            outline-offset: 2px;
-        }
+        .greeting-clear:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
+        [data-theme="dark"] .greeting-clear:hover { background: rgba(255, 255, 255, 0.12); }
+        .greeting-clear:focus-visible { outline: 2px solid rgba(168, 85, 247, 0.9); outline-offset: 2px; }
 
         h2 {
             font-size: 0.78rem;
@@ -332,7 +312,7 @@
             margin-bottom: 14px;
             transition: color 0.4s ease;
         }
-        .about, .skills { margin-top: 32px; }
+        .about, .skills, .tasks { margin-top: 32px; }
         .about p {
             font-size: 0.97rem;
             line-height: 1.75;
@@ -372,6 +352,211 @@
             transition: color 0.4s ease;
         }
 
+        /* ===== Мои задачи ===== */
+        .task-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .task-input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--input-text);
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.4s ease;
+        }
+        .task-input::placeholder { color: var(--input-placeholder); }
+        .task-input:focus {
+            outline: none;
+            border-color: rgba(168, 85, 247, 0.75);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+        }
+        .btn-sm {
+            padding: 12px 22px;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .task-counter {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--skill-name);
+            transition: color 0.4s ease;
+        }
+        .task-clear-all {
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.5);
+        }
+        .task-clear-all:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -4px rgba(244, 63, 94, 0.75);
+        }
+        .task-clear-all:active { transform: translateY(0); }
+        .task-clear-all:focus-visible { outline: 2px solid rgba(244, 63, 94, 0.7); outline-offset: 2px; }
+        .task-clear-all[hidden] { display: none; }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+        .task-list:empty::before {
+            content: 'Пока нет задач — добавьте первую ✨';
+            display: block;
+            text-align: center;
+            padding: 18px 14px;
+            font-size: 0.88rem;
+            font-style: italic;
+            color: var(--hint-color);
+            border: 1px dashed var(--skill-border);
+            border-radius: 12px;
+            transition: color 0.4s ease, border-color 0.4s ease;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--skill-bg);
+            border: 1px solid var(--skill-border);
+            transition: background 0.3s ease, border-color 0.3s ease;
+            animation: taskIn 0.3s ease-out;
+        }
+        @keyframes taskIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: none; }
+        }
+        .task-item:hover {
+            background: var(--skill-hover-bg);
+            border-color: var(--skill-hover-border);
+        }
+
+        /* Квадратик-чекбокс */
+        .task-check {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            margin: 0;
+            position: relative;
+            cursor: pointer;
+            border-radius: 6px;
+            border: 2px solid var(--skill-border);
+            background: var(--input-bg);
+            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+        }
+        .task-check:hover {
+            border-color: var(--skill-hover-border);
+            transform: scale(1.06);
+        }
+        .task-check:checked {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-color: transparent;
+            box-shadow: 0 4px 12px -4px rgba(139, 92, 246, 0.7);
+        }
+        .task-check:checked::after {
+            content: '';
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            width: 5px;
+            height: 10px;
+            border: solid #fff;
+            border-width: 0 2.5px 2.5px 0;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+        .task-check:focus-visible {
+            outline: 2px solid rgba(168, 85, 247, 0.9);
+            outline-offset: 2px;
+        }
+
+        .task-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.93rem;
+            line-height: 1.5;
+            color: var(--skill-name);
+            word-break: break-word;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.3s ease, opacity 0.3s ease;
+        }
+        .task-text.done {
+            text-decoration: line-through;
+            color: var(--hint-color);
+            opacity: 0.65;
+        }
+
+        /* Поле редактирования */
+        .task-edit-input {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 0.93rem;
+            color: var(--input-text);
+            background: var(--input-bg);
+            border: 1px solid rgba(168, 85, 247, 0.75);
+            border-radius: 8px;
+            outline: none;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .task-edit-input:focus {
+            border-color: rgba(168, 85, 247, 0.95);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+        }
+
+        .task-delete {
+            flex-shrink: 0;
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.5);
+        }
+        .task-delete:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -4px rgba(244, 63, 94, 0.75);
+        }
+        .task-delete:active { transform: translateY(0); }
+        .task-delete:focus-visible { outline: 2px solid rgba(244, 63, 94, 0.7); outline-offset: 2px; }
+
         /* ===== Кнопки ===== */
         .actions {
             display: flex;
@@ -406,10 +591,7 @@
             box-shadow: 0 15px 35px -5px rgba(168, 85, 247, 0.9);
         }
         .btn:active { transform: translateY(-1px); }
-        .btn:focus-visible {
-            outline: 2px solid rgba(168, 85, 247, 0.9);
-            outline-offset: 3px;
-        }
+        .btn:focus-visible { outline: 2px solid rgba(168, 85, 247, 0.9); outline-offset: 3px; }
         .btn-secondary {
             color: var(--btn-secondary-text);
             background: var(--btn-secondary-bg);
@@ -465,10 +647,7 @@
         [data-theme="dark"] .theme-toggle::before { content: "☀️"; }
         .theme-toggle:hover { transform: scale(1.1) rotate(-12deg); }
         .theme-toggle:active { transform: scale(1.02); }
-        .theme-toggle:focus-visible {
-            outline: 2px solid rgba(168, 85, 247, 0.9);
-            outline-offset: 3px;
-        }
+        .theme-toggle:focus-visible { outline: 2px solid rgba(168, 85, 247, 0.9); outline-offset: 3px; }
 
         /* ===== Модальное окно ===== */
         body.no-scroll { overflow: hidden; }
@@ -548,10 +727,7 @@
             border-color: var(--btn-secondary-hover-border);
             transform: rotate(90deg);
         }
-        .modal-close:focus-visible {
-            outline: 2px solid rgba(168, 85, 247, 0.9);
-            outline-offset: 2px;
-        }
+        .modal-close:focus-visible { outline: 2px solid rgba(168, 85, 247, 0.9); outline-offset: 2px; }
 
         /* ===== Форма ===== */
         .form {
@@ -560,11 +736,7 @@
             gap: 16px;
             margin-top: 24px;
         }
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
+        .field { display: flex; flex-direction: column; gap: 7px; }
         .field label {
             font-size: 0.72rem;
             font-weight: 600;
@@ -657,6 +829,8 @@
             .skill:last-child { grid-column: 1 / -1; }
             .actions { flex-direction: column; width: 100%; }
             .actions > .btn { width: 100%; }
+            .task-form { flex-direction: column; }
+            .btn-sm { width: 100%; }
             .modal { padding: 32px 22px 26px; border-radius: 20px; }
             .modal-title { font-size: 1.3rem; }
             .theme-toggle { top: 14px; right: 14px; width: 42px; height: 42px; }
@@ -669,7 +843,9 @@
             .greeting, .greeting-clear, .field-error, .name-hint,
             .theme-toggle, .card, .footer, .subtitle, h2, .about p,
             .skill-name, .field label, .field input, .field textarea, .btn-secondary,
-            .bg { transition: none !important; }
+            .task-item, .task-delete, .task-input, .task-check, .task-clear-all, .task-text,
+            .task-edit-input, .task-list:empty::before, .bg { transition: none !important; }
+            .task-item { animation: none !important; }
         }
     </style>
 </head>
@@ -702,7 +878,6 @@
                 <h1>Вадим</h1>
                 <p class="subtitle">Начинающий Vibe-разработчик</p>
 
-                <!-- Постоянное приветствие с сохранённым именем -->
                 <p class="greeting" id="greeting" hidden>
                     <span id="greetingText"></span>
                     <button type="button" class="greeting-clear" id="greetingClear"
@@ -736,6 +911,33 @@
                         <span class="skill-name">Промпт-инжиниринг</span>
                     </div>
                 </div>
+            </section>
+
+            <!-- ===== Мои задачи ===== -->
+            <section class="tasks">
+                <h2>Мои задачи</h2>
+
+                <form class="task-form" id="taskForm">
+                    <input
+                        type="text"
+                        id="taskInput"
+                        class="task-input"
+                        placeholder="Новая задача…"
+                        aria-label="Новая задача"
+                        autocomplete="off"
+                        maxlength="200"
+                    >
+                    <button type="submit" class="btn btn-sm">Добавить</button>
+                </form>
+
+                <div class="tasks-header">
+                    <span class="task-counter" id="taskCounter">Всего задач: 0</span>
+                    <button type="button" class="task-clear-all" id="taskClearAll" hidden>
+                        Удалить все задачи
+                    </button>
+                </div>
+
+                <ul class="task-list" id="taskList"></ul>
             </section>
 
             <div class="actions">
@@ -806,25 +1008,14 @@
             try {
                 const v = localStorage.getItem(key);
                 if (v !== null) return v;
-            } catch (e) { /* localStorage недоступен */ }
-            try {
-                return sessionStorage.getItem(key);
-            } catch (e) {
-                return null;
-            }
+            } catch (e) {}
+            try { return sessionStorage.getItem(key); } catch (e) { return null; }
         }
-
         function lsSet(key, value) {
             let saved = false;
-            try {
-                localStorage.setItem(key, value);
-                saved = true;
-            } catch (e) { /* localStorage недоступен */ }
-            if (!saved) {
-                try { sessionStorage.setItem(key, value); } catch (e) { /* нет и там */ }
-            }
+            try { localStorage.setItem(key, value); saved = true; } catch (e) {}
+            if (!saved) { try { sessionStorage.setItem(key, value); } catch (e) {} }
         }
-
         function lsRemove(key) {
             try { localStorage.removeItem(key); } catch (e) {}
             try { sessionStorage.removeItem(key); } catch (e) {}
@@ -842,7 +1033,7 @@
         });
 
         /* =========================================================
-           2. Приветствие с сохранённым именем (видно сразу после загрузки!)
+           2. Приветствие с сохранённым именем
            ========================================================= */
         const NAME_KEY      = 'contactName';
         const greeting      = document.getElementById('greeting');
@@ -853,15 +1044,13 @@
             greetingText.textContent = '👋 Привет, ' + name + '!';
             greeting.hidden = false;
             greeting.classList.remove('show');
-            void greeting.offsetWidth; // форсируем reflow, чтобы анимация сыграла
+            void greeting.offsetWidth;
             greeting.classList.add('show');
         }
-
         function hideGreeting() {
             greeting.classList.remove('show');
             greeting.hidden = true;
         }
-
         function updateGreeting() {
             const saved = (lsGet(NAME_KEY) || '').trim();
             if (saved) showGreeting(saved);
@@ -888,7 +1077,6 @@
             if (nameInput.value.trim()) return;
             const saved = (lsGet(NAME_KEY) || '').trim();
             if (!saved) return;
-
             nameInput.value = saved;
             nameHint.textContent = 'Мы вас помним — имя подставлено автоматически. Можно изменить.';
             nameHint.hidden = false;
@@ -915,15 +1103,12 @@
 
         openBtn.addEventListener('click', openModal);
         closeBtn.addEventListener('click', closeModal);
-
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closeModal();
         });
-
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
         });
-
         overlay.addEventListener('keydown', (e) => {
             if (e.key !== 'Tab' || !overlay.classList.contains('open')) return;
             const focusables = modal.querySelectorAll(
@@ -940,7 +1125,7 @@
         });
 
         /* =========================================================
-           4. Валидация
+           4. Валидация формы
            ========================================================= */
         const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -958,7 +1143,6 @@
             errorEl.textContent = '';
             input.removeAttribute('aria-invalid');
         }
-
         function validateName() {
             const v = nameInput.value.trim();
             if (!v) { setError(nameInput, 'Пожалуйста, введите имя'); return false; }
@@ -1002,11 +1186,8 @@
             }
 
             const name = nameInput.value.trim();
-
-            // Запоминаем имя
             lsSet(NAME_KEY, name);
 
-            // Показываем «Спасибо»
             thanksEl.textContent =
                 'Спасибо, ' + name + '! Я получил ваше сообщение и свяжусь с вами.';
             thanksEl.hidden = false;
@@ -1014,10 +1195,8 @@
             void thanksEl.offsetWidth;
             thanksEl.classList.add('show');
 
-            // Обновляем постоянное приветствие на карточке
             updateGreeting();
 
-            // Очищаем email и сообщение, имя оставляем
             emailInput.value = '';
             msgInput.value = '';
             [nameInput, emailInput, msgInput].forEach(clearError);
@@ -1027,7 +1206,7 @@
         });
 
         /* =========================================================
-           6. Кнопка «Забыть имя» рядом с приветствием
+           6. Кнопка «Забыть имя»
            ========================================================= */
         greetingClear.addEventListener('click', () => {
             lsRemove(NAME_KEY);
@@ -1062,9 +1241,186 @@
         });
 
         /* =========================================================
-           8. Применяем сохранённое имя при загрузке страницы
+           8. Мои задачи
+           ========================================================= */
+        const TASKS_KEY    = 'tasks';
+        const taskForm     = document.getElementById('taskForm');
+        const taskInput    = document.getElementById('taskInput');
+        const taskList     = document.getElementById('taskList');
+        const taskCounter  = document.getElementById('taskCounter');
+        const taskClearAll = document.getElementById('taskClearAll');
+
+        let tasks = [];
+
+        function loadTasks() {
+            try {
+                const raw = lsGet(TASKS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed
+                    .filter(t => t && typeof t.text === 'string' && typeof t.id === 'string')
+                    .map(t => ({ id: t.id, text: t.text, done: !!t.done }));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveTasks() {
+            try { lsSet(TASKS_KEY, JSON.stringify(tasks)); } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function makeId() {
+            return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+        }
+
+        function updateCounter() {
+            taskCounter.textContent = 'Всего задач: ' + tasks.length;
+            taskClearAll.hidden = tasks.length === 0;
+        }
+
+        // Режим редактирования (двойной клик по тексту)
+        function startEdit(li, task) {
+            const textEl = li.querySelector('.task-text');
+            if (!textEl) return;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'task-edit-input';
+            input.value = task.text;
+            input.maxLength = 200;
+            input.setAttribute('aria-label', 'Редактировать задачу');
+
+            li.replaceChild(input, textEl);
+            input.focus();
+            input.select();
+
+            let finished = false;
+            const finish = (save) => {
+                if (finished) return;
+                finished = true;
+
+                if (save) {
+                    const newText = input.value.trim();
+                    if (newText && newText !== task.text) {
+                        task.text = newText;
+                        saveTasks();
+                    }
+                }
+
+                const newSpan = document.createElement('span');
+                newSpan.className = 'task-text' + (task.done ? ' done' : '');
+                newSpan.textContent = task.text;
+                newSpan.title = 'Двойной клик для редактирования';
+                newSpan.addEventListener('dblclick', () => startEdit(li, task));
+                li.replaceChild(newSpan, input);
+            };
+
+            input.addEventListener('blur', () => finish(true));
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    finish(true);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    finish(false);
+                }
+            });
+        }
+
+        // Создание элемента <li> для задачи
+        function createTaskElement(task) {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+            li.dataset.id = task.id;
+
+            li.innerHTML = `
+                <input type="checkbox" class="task-check"
+                       ${task.done ? 'checked' : ''}
+                       aria-label="Отметить выполненной"
+                       title="Отметить выполненной">
+                <span class="task-text${task.done ? ' done' : ''}"
+                      title="Двойной клик для редактирования">${escapeHtml(task.text)}</span>
+                <button type="button" class="task-delete" aria-label="Удалить задачу">Удалить</button>
+            `;
+
+            const checkEl = li.querySelector('.task-check');
+            const textEl  = li.querySelector('.task-text');
+            const delBtn  = li.querySelector('.task-delete');
+
+            // Клик по квадратику → переключить «выполнено»
+            checkEl.addEventListener('change', () => {
+                task.done = checkEl.checked;
+                const span = li.querySelector('.task-text');
+                if (span) span.classList.toggle('done', task.done);
+                saveTasks();
+            });
+
+            // Двойной клик по тексту → редактирование
+            textEl.addEventListener('dblclick', () => startEdit(li, task));
+
+            // Удалить задачу
+            delBtn.addEventListener('click', () => {
+                tasks = tasks.filter(t => t.id !== task.id);
+                saveTasks();
+                li.remove();
+                updateCounter();
+            });
+
+            return li;
+        }
+
+        function renderAllTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach(task => {
+                taskList.appendChild(createTaskElement(task));
+            });
+            updateCounter();
+        }
+
+        // Добавление новой задачи
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = taskInput.value.trim();
+            if (!text) {
+                taskInput.focus();
+                return;
+            }
+
+            const task = { id: makeId(), text, done: false };
+            tasks.push(task);
+            saveTasks();
+            taskList.appendChild(createTaskElement(task));
+            updateCounter();
+
+            taskInput.value = '';
+            taskInput.focus();
+        });
+
+        // Очистка всего списка
+        taskClearAll.addEventListener('click', () => {
+            if (!tasks.length) return;
+            tasks = [];
+            saveTasks();
+            taskList.innerHTML = '';
+            updateCounter();
+        });
+
+        /* =========================================================
+           9. Инициализация
            ========================================================= */
         updateGreeting();
+        tasks = loadTasks();
+        renderAllTasks();
     </script>
 </body>
 </html>
