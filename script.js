@@ -238,39 +238,39 @@ document.getElementById("luckyBtn").addEventListener("click", () => {
 });
 
 /* =========================================================
-   8. Мои задачи — приоритет, сортировка, фильтр, даты, просрочка
+   8. Мои заявки — таблица с поиском, фильтром, счётчиками
    ========================================================= */
-const TASKS_KEY    = 'tasks';
-const SORT_KEY     = 'tasksSort';
-const taskForm     = document.getElementById('taskForm');
-const taskInput    = document.getElementById('taskInput');
-const taskPriority = document.getElementById('taskPriority');
-const taskList     = document.getElementById('taskList');
-const taskCounter  = document.getElementById('taskCounter');
-const taskClearAll = document.getElementById('taskClearAll');
-const taskError    = document.getElementById('taskError');
-const taskSortSelect = document.getElementById('taskSortSelect');
-const filterBtns   = Array.from(document.querySelectorAll('.filter-btn'));
-
-const PRIORITIES  = ['высокий', 'средний', 'низкий'];
-const OVERDUE_DAYS = 7;   // «старше 7 дней» = overdue
-
-let sortOrder    = (lsGet(SORT_KEY) === 'oldest') ? 'oldest' : 'newest';
-let filterStatus = 'all';  // 'all' | 'active' | 'done'
+const TASKS_KEY = 'tasks';
+const STATUSES  = ['новая', 'в работе', 'выполнена'];
 
 /**
- * Задача — объект:
+ * Заявка — объект:
  * {
- *   id:        "уникальный идентификатор",
- *   text:      "текст задачи",
- *   done:      false,
- *   createdAt: "2026-12-15",         // ISO-строка
- *   priority:  "высокий" | "средний" | "низкий"
+ *   id:        number (уникальный номер, начиная с 1),
+ *   title:     "описание заявки",
+ *   status:    "новая" | "в работе" | "выполнена",
+ *   createdAt: "2026-12-16" (формат ГГГГ-ММ-ДД)
  * }
  */
 let tasks = [];
+let filterStatus = 'all';
+let searchQuery  = '';
 
-/* --- Даты --- */
+/* --- DOM-ссылки --- */
+const taskForm            = document.getElementById('taskForm');
+const taskInput           = document.getElementById('taskInput');
+const taskStatus          = document.getElementById('taskStatus');
+const taskError           = document.getElementById('taskError');
+const taskSearch          = document.getElementById('taskSearch');
+const taskFilterSelect    = document.getElementById('taskFilterSelect');
+const taskTableBody       = document.getElementById('taskTableBody');
+const taskTableWrapper    = document.getElementById('taskTableWrapper');
+const taskEmpty           = document.getElementById('taskEmpty');
+const counterNewEl        = document.getElementById('counterNew');
+const counterInProgressEl = document.getElementById('counterInProgress');
+const counterDoneEl       = document.getElementById('counterDone');
+
+/* --- Утилиты --- */
 function makeDate() {
     const d = new Date();
     const yyyy = d.getFullYear();
@@ -279,7 +279,6 @@ function makeDate() {
     return yyyy + '-' + mm + '-' + dd;
 }
 
-// Парсим "YYYY-MM-DD" в локальную полночь (не UTC — иначе дата «съезжает»)
 function parseIsoDate(iso) {
     if (typeof iso !== 'string') return new Date();
     const parts = iso.split('-');
@@ -291,7 +290,6 @@ function parseIsoDate(iso) {
     return new Date(y, m - 1, d);
 }
 
-// "15 декабря 2026" — через toLocaleDateString('ru-RU', ...) + убираем " г."
 function formatCreatedAt(iso) {
     const date = parseIsoDate(iso);
     return date.toLocaleDateString('ru-RU', {
@@ -301,126 +299,137 @@ function formatCreatedAt(iso) {
     }).replace(/\s*г\.\s*$/, '');
 }
 
-// Правильные русские формы: "день", "дня", "дней"
-function pluralDays(n) {
-    const n10 = n % 10;
-    const n100 = n % 100;
-    if (n10 === 1 && n100 !== 11) return 'день';
-    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return 'дня';
-    return 'дней';
+function normalizeStatus(s) {
+    return STATUSES.includes(s) ? s : 'новая';
+}
+function statusKey(status) {
+    if (status === 'в работе')  return 'progress';
+    if (status === 'выполнена') return 'done';
+    return 'new';
+}
+function statusLabel(status) {
+    if (status === 'в работе')  return 'В работе';
+    if (status === 'выполнена') return 'Выполнена';
+    return 'Новая';
 }
 
-// Сколько полных дней прошло с createdAt (0 для «сегодня»)
-function daysSince(iso) {
-    const created = parseIsoDate(iso);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    created.setHours(0, 0, 0, 0);
-    const msPerDay = 24 * 60 * 60 * 1000;
-    let diff = Math.round((today - created) / msPerDay);
-    if (diff < 0) diff = 0;
-    return diff;
-}
-
-// "сегодня" | "1 день назад" | "3 дня назад" | "5 дней назад"
-function daysAgoText(iso) {
-    const diff = daysSince(iso);
-    if (diff === 0) return 'сегодня';
-    return diff + ' ' + pluralDays(diff) + ' назад';
-}
-
-// Просрочена ли задача: не выполнена И старше 7 дней
-function isOverdue(task) {
-    if (!task || task.done) return false;
-    return daysSince(task.createdAt) > OVERDUE_DAYS;
-}
-
-/* --- Утилиты --- */
-function makeId() {
-    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-}
-function escapeHtml(str) {
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-function normalizePriority(p) {
-    return PRIORITIES.includes(p) ? p : 'средний';
-}
-
+/* --- Загрузка с миграцией старых данных --- */
 function loadTasks() {
     try {
         const raw = lsGet(TASKS_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return [];
-        return parsed
-            .filter(t => t && typeof t.text === 'string' && typeof t.id === 'string')
-            .map(t => ({
-                id: t.id,
-                text: t.text,
-                done: !!t.done,
-                createdAt: (typeof t.createdAt === 'string' && t.createdAt)
-                    ? t.createdAt
-                    : makeDate(),
-                priority: normalizePriority(t.priority)
-            }));
+
+        const result = [];
+        const seenIds = new Set();
+        let maxId = 0;
+
+        parsed.forEach(t => {
+            if (!t || typeof t !== 'object') return;
+
+            let record = null;
+
+            if (typeof t.title === 'string' && STATUSES.includes(t.status)) {
+                record = {
+                    id: Number(t.id) || 0,
+                    title: t.title,
+                    status: t.status,
+                    createdAt: (typeof t.createdAt === 'string' && t.createdAt) ? t.createdAt : makeDate()
+                };
+            }
+            else if (typeof t.text === 'string') {
+                record = {
+                    id: Number(t.id) || 0,
+                    title: t.text,
+                    status: t.done ? 'выполнена' : 'новая',
+                    createdAt: (typeof t.createdAt === 'string' && t.createdAt) ? t.createdAt : makeDate()
+                };
+            }
+
+            if (!record) return;
+
+            if (!Number.isInteger(record.id) || record.id <= 0 || seenIds.has(record.id)) {
+                record.id = 0;
+            } else {
+                seenIds.add(record.id);
+                if (record.id > maxId) maxId = record.id;
+            }
+
+            result.push(record);
+        });
+
+        result.forEach(t => {
+            if (t.id === 0) {
+                maxId += 1;
+                t.id = maxId;
+            }
+        });
+
+        return result;
     } catch (e) {
         return [];
     }
 }
+
 function saveTasks() {
     try { lsSet(TASKS_KEY, JSON.stringify(tasks)); } catch (e) {}
 }
 
+function makeNextId() {
+    if (!tasks.length) return 1;
+    return Math.max(...tasks.map(t => Number(t.id) || 0)) + 1;
+}
+
+/* --- Фильтр + поиск --- */
 function getVisibleTasks() {
-    let list = tasks.slice();
-    if (filterStatus === 'done') {
-        list = list.filter(t => t.done);
-    } else if (filterStatus === 'active') {
-        list = list.filter(t => !t.done);
+    let list = tasks;
+
+    if (filterStatus !== 'all') {
+        list = list.filter(t => t.status === filterStatus);
     }
-    list.sort((a, b) => {
-        const cmp = a.createdAt.localeCompare(b.createdAt);
-        return sortOrder === 'newest' ? -cmp : cmp;
-    });
-    return list;
+
+    if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(t => t.title.toLowerCase().includes(q));
+    }
+
+    return list.slice();
 }
 
-function updateCounter() {
-    const total = tasks.length;
-    taskClearAll.hidden = total === 0;
-    if (filterStatus === 'all') {
-        taskCounter.textContent = 'Всего задач: ' + total;
-    } else if (filterStatus === 'done') {
-        const doneCount = tasks.filter(t => t.done).length;
-        taskCounter.textContent = 'Выполнено: ' + doneCount + ' из ' + total;
-    } else {
-        const activeCount = tasks.filter(t => !t.done).length;
-        taskCounter.textContent = 'Активных: ' + activeCount + ' из ' + total;
-    }
+/* --- Счётчики --- */
+function updateCounters() {
+    const newCount      = tasks.filter(t => t.status === 'новая').length;
+    const progressCount = tasks.filter(t => t.status === 'в работе').length;
+    const doneCount     = tasks.filter(t => t.status === 'выполнена').length;
+
+    counterNewEl.textContent        = newCount;
+    counterInProgressEl.textContent = progressCount;
+    counterDoneEl.textContent       = doneCount;
 }
 
+/* --- Пустое состояние --- */
 function updateEmptyState() {
-    if (taskList.children.length === 0) {
+    if (taskTableBody.children.length === 0) {
+        taskTableWrapper.hidden = true;
+        taskEmpty.hidden = false;
+
         if (tasks.length === 0) {
-            taskList.dataset.empty = 'Пока нет задач — добавьте первую ✨';
-        } else if (filterStatus === 'done') {
-            taskList.dataset.empty = 'Пока нет выполненных задач';
-        } else if (filterStatus === 'active') {
-            taskList.dataset.empty = 'Все задачи выполнены 🎉';
+            taskEmpty.textContent = 'Пока нет заявок — добавьте первую ✨';
+        } else if (searchQuery && filterStatus !== 'all') {
+            taskEmpty.textContent = 'Ничего не найдено по запросу «' + searchQuery + '» и фильтру';
+        } else if (searchQuery) {
+            taskEmpty.textContent = 'Ничего не найдено по запросу «' + searchQuery + '»';
         } else {
-            taskList.dataset.empty = 'Пока нет задач — добавьте первую ✨';
+            taskEmpty.textContent = 'Заявок с таким статусом нет';
         }
     } else {
-        delete taskList.dataset.empty;
+        taskTableWrapper.hidden = false;
+        taskEmpty.hidden = true;
     }
 }
 
-/* --- Ошибка валидации --- */
+/* --- Ошибка валидации поля формы --- */
 function showTaskError(message) {
     taskError.textContent = message;
     taskError.classList.add('show');
@@ -433,230 +442,183 @@ function clearTaskError() {
     taskInput.classList.remove('has-error');
     taskInput.removeAttribute('aria-invalid');
 }
-function hasDuplicate(text) {
-    const lower = text.toLowerCase();
-    return tasks.some(t => t.text.toLowerCase() === lower);
+function hasDuplicate(title) {
+    const lower = title.toLowerCase();
+    return tasks.some(t => t.title.toLowerCase() === lower);
 }
 
 taskInput.addEventListener('invalid', (e) => {
     e.preventDefault();
     if (taskInput.validity.tooShort) {
-        showTaskError('Задача должна содержать минимум 3 символа');
+        showTaskError('Описание должно содержать минимум 3 символа');
     } else {
-        showTaskError('Введите текст задачи');
+        showTaskError('Введите описание заявки');
     }
 });
 taskInput.addEventListener('input', () => {
     if (taskInput.value.trim()) clearTaskError();
 });
 
-/* --- Редактирование по двойному клику --- */
-function startEdit(li, task) {
-    const textEl = li.querySelector('.task-text');
-    if (!textEl) return;
+/* --- Создание строки таблицы через document.createElement --- */
+function createTaskRow(task) {
+    const tr = document.createElement('tr');
+    tr.className = 'task-row';
+    tr.dataset.id = String(task.id);
 
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'task-edit-input';
-    input.value = task.text;
-    input.maxLength = 200;
-    input.setAttribute('aria-label', 'Редактировать задачу');
+    // Ячейка 1: №
+    const tdNum = document.createElement('td');
+    tdNum.className = 'task-cell task-cell-num';
+    tdNum.textContent = task.id;
 
-    textEl.parentNode.replaceChild(input, textEl);
-    input.focus();
-    input.select();
+    // Ячейка 2: Описание
+    const tdTitle = document.createElement('td');
+    tdTitle.className = 'task-cell task-cell-title';
+    tdTitle.textContent = task.title;
 
-    let finished = false;
-    const finish = (save) => {
-        if (finished) return;
-        finished = true;
+    // Ячейка 3: Статус (select)
+    const tdStatus = document.createElement('td');
+    tdStatus.className = 'task-cell task-cell-status status-' + statusKey(task.status);
 
-        if (save) {
-            const newText = input.value.trim();
-            if (newText && newText !== task.text) {
-                task.text = newText;
-                saveTasks();
-            }
-        }
-
-        const newSpan = document.createElement('span');
-        newSpan.className = 'task-text' + (task.done ? ' done' : '');
-        newSpan.textContent = task.text;
-        newSpan.title = 'Двойной клик для редактирования';
-        newSpan.addEventListener('dblclick', () => startEdit(li, task));
-        input.parentNode.replaceChild(newSpan, input);
-    };
-
-    input.addEventListener('blur', () => finish(true));
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    const statusSelect = document.createElement('select');
+    statusSelect.className = 'row-status-select status-' + statusKey(task.status);
+    statusSelect.setAttribute('aria-label', 'Изменить статус заявки');
+    STATUSES.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = statusLabel(s);
+        if (s === task.status) opt.selected = true;
+        statusSelect.appendChild(opt);
     });
-}
-
-/* --- Создание <li> --- */
-function createTaskElement(task) {
-    const li = document.createElement('li');
-    const overdue = isOverdue(task);
-    li.className = 'task-item'
-        + (task.done ? ' is-done' : '')
-        + (overdue ? ' overdue' : '');
-    li.dataset.id = task.id;
-
-    const prioClass =
-        task.priority === 'высокий' ? 'priority-high' :
-        task.priority === 'низкий'  ? 'priority-low'  :
-                                      'priority-medium';
-
-    const prettyDate = formatCreatedAt(task.createdAt);
-    const agoText = daysAgoText(task.createdAt);
-
-    li.innerHTML = `
-        <input type="checkbox" class="task-check"
-               ${task.done ? 'checked' : ''}
-               aria-label="Отметить выполненной"
-               title="Отметить выполненной">
-        <div class="task-body">
-            <div class="task-title-row">
-                <span class="task-text${task.done ? ' done' : ''}"
-                      title="Двойной клик для редактирования">${escapeHtml(task.text)}</span>
-                <span class="task-priority-badge ${prioClass}"
-                      title="Приоритет">${escapeHtml(task.priority)}</span>
-            </div>
-            <span class="task-date-row">
-                <span class="task-date" title="Дата создания">📅 ${escapeHtml(prettyDate)}</span>
-                <span class="task-ago" title="Прошло с момента создания">· ${escapeHtml(agoText)}</span>
-                <span class="task-overdue-badge"
-                      title="Не выполнена более ${OVERDUE_DAYS} дней">⚠️ Просрочено</span>
-            </span>
-        </div>
-        <button type="button" class="task-delete" aria-label="Удалить задачу">Удалить</button>
-    `;
-
-    const checkEl = li.querySelector('.task-check');
-    const textEl  = li.querySelector('.task-text');
-    const delBtn  = li.querySelector('.task-delete');
-
-    checkEl.addEventListener('change', () => {
-        task.done = checkEl.checked;
-        li.classList.toggle('is-done', task.done);
-        // при смене статуса пересчитываем «просрочено»
-        li.classList.toggle('overdue', isOverdue(task));
-        const span = li.querySelector('.task-text');
-        if (span) span.classList.toggle('done', task.done);
+    statusSelect.addEventListener('change', () => {
+        task.status = normalizeStatus(statusSelect.value);
+        const newKey = statusKey(task.status);
+        statusSelect.className = 'row-status-select status-' + newKey;
+        tdStatus.className = 'task-cell task-cell-status status-' + newKey;
         saveTasks();
+        updateCounters();
 
-        if (filterStatus !== 'all') {
-            li.remove();
-            updateCounter();
+        if (filterStatus !== 'all' && task.status !== filterStatus) {
+            tr.remove();
             updateEmptyState();
         }
     });
+    tdStatus.appendChild(statusSelect);
 
-    textEl.addEventListener('dblclick', () => startEdit(li, task));
+    // Ячейка 4: Дата создания
+    const tdDate = document.createElement('td');
+    tdDate.className = 'task-cell task-cell-date';
+    tdDate.textContent = formatCreatedAt(task.createdAt);
 
+    // Ячейка 5: Действия
+    const tdActions = document.createElement('td');
+    tdActions.className = 'task-cell task-cell-actions';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'task-delete';
+    delBtn.textContent = 'Удалить';
+    delBtn.setAttribute('aria-label', 'Удалить заявку');
     delBtn.addEventListener('click', () => {
         tasks = tasks.filter(t => t.id !== task.id);
         saveTasks();
-        li.remove();
-        updateCounter();
+        tr.remove();
+        updateCounters();
         updateEmptyState();
     });
+    tdActions.appendChild(delBtn);
 
-    return li;
+    tr.appendChild(tdNum);
+    tr.appendChild(tdTitle);
+    tr.appendChild(tdStatus);
+    tr.appendChild(tdDate);
+    tr.appendChild(tdActions);
+
+    return tr;
 }
 
-function renderList(newlyAddedId = null) {
-    taskList.innerHTML = '';
+/* --- Полная отрисовка таблицы --- */
+function renderList() {
+    taskTableBody.innerHTML = '';
     const visible = getVisibleTasks();
     visible.forEach(task => {
-        const li = createTaskElement(task);
-        if (newlyAddedId && task.id === newlyAddedId) {
-            li.classList.add('task-item-new');
-        }
-        taskList.appendChild(li);
+        taskTableBody.appendChild(createTaskRow(task));
     });
-    updateCounter();
+    updateCounters();
     updateEmptyState();
 }
 
-/* --- Добавление задачи --- */
+/* --- Добавление новой заявки --- */
 taskForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const text = taskInput.value.trim();
+    const title = taskInput.value.trim();
 
-    if (!text) {
-        showTaskError('Введите текст задачи');
+    if (!title) {
+        showTaskError('Введите описание заявки');
         taskInput.focus();
         return;
     }
-    if (text.length < 3) {
-        showTaskError('Задача должна содержать минимум 3 символа');
+    if (title.length < 3) {
+        showTaskError('Описание должно содержать минимум 3 символа');
         taskInput.focus();
         return;
     }
-    if (hasDuplicate(text)) {
-        showTaskError('Такая задача уже есть');
+    if (hasDuplicate(title)) {
+        showTaskError('Такая заявка уже есть');
         taskInput.focus();
         return;
     }
 
     clearTaskError();
 
-    // Если активен фильтр «выполненные» — новая (невыполненная) задача была бы скрыта.
-    if (filterStatus === 'done') {
-        filterStatus = 'all';
-        filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
-    }
-
     const task = {
-        id: makeId(),
-        text: text,
-        done: false,
-        createdAt: makeDate(),
-        priority: normalizePriority(taskPriority.value)
+        id: makeNextId(),
+        title: title,
+        status: normalizeStatus(taskStatus.value),
+        createdAt: makeDate()
     };
 
     tasks.push(task);
     saveTasks();
-    renderList(task.id);
+
+    // Если активный фильтр не совпадает с новой заявкой — показываем «Все»,
+    // чтобы пользователь гарантированно увидел добавленное.
+    if (filterStatus !== 'all' && task.status !== filterStatus) {
+        filterStatus = 'all';
+        taskFilterSelect.value = 'all';
+    }
+
+    // Если поиск активен и новая заявка не подходит под запрос — очищаем поиск,
+    // чтобы пользователь увидел результат добавления.
+    if (searchQuery && !task.title.toLowerCase().includes(searchQuery.toLowerCase())) {
+        searchQuery = '';
+        taskSearch.value = '';
+    }
+
+    renderList();
 
     taskInput.value = '';
-    taskPriority.value = 'средний';
+    taskStatus.value = 'новая';
     taskInput.focus();
 });
 
-/* --- Очистка всего списка --- */
-taskClearAll.addEventListener('click', () => {
-    if (!tasks.length) return;
-    tasks = [];
-    saveTasks();
-    taskList.innerHTML = '';
-    updateCounter();
-    updateEmptyState();
-});
-
-/* --- Сортировка через выпадающий список --- */
-taskSortSelect.addEventListener('change', () => {
-    sortOrder = taskSortSelect.value === 'oldest' ? 'oldest' : 'newest';
-    lsSet(SORT_KEY, sortOrder);
+/* --- Фильтр --- */
+taskFilterSelect.addEventListener('change', () => {
+    const v = taskFilterSelect.value;
+    filterStatus = (v === 'all' || STATUSES.includes(v)) ? v : 'all';
     renderList();
 });
 
-/* --- Фильтр --- */
-filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        filterStatus = btn.dataset.filter;
-        filterBtns.forEach(b => b.classList.toggle('active', b === btn));
-        renderList();
-    });
+/* --- Поиск --- */
+taskSearch.addEventListener('input', () => {
+    searchQuery = taskSearch.value.trim();
+    renderList();
 });
 
 /* =========================================================
    9. Инициализация
    ========================================================= */
 updateGreeting();
-taskSortSelect.value = sortOrder;
+taskFilterSelect.value = 'all';
 tasks = loadTasks();
 renderList();

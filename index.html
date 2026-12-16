@@ -82,9 +82,9 @@
                 </div>
             </section>
 
-            <!-- ===== Мои задачи ===== -->
+            <!-- ===== Мои заявки ===== -->
             <section class="tasks">
-                <h2>Мои задачи</h2>
+                <h2>Мои заявки</h2>
 
                 <form class="task-form" id="taskForm">
                     <div class="task-input-row">
@@ -92,8 +92,8 @@
                             type="text"
                             id="taskInput"
                             class="task-input"
-                            placeholder="Новая задача…"
-                            aria-label="Новая задача"
+                            placeholder="Описание заявки…"
+                            aria-label="Описание заявки"
                             aria-describedby="taskError"
                             autocomplete="off"
                             maxlength="200"
@@ -101,36 +101,64 @@
                             required
                             title="Минимум 3 символа"
                         >
-                        <select id="taskPriority" class="task-priority" aria-label="Приоритет задачи">
-                            <option value="высокий">🔴 Высокий</option>
-                            <option value="средний" selected>🟡 Средний</option>
-                            <option value="низкий">🟢 Низкий</option>
+                        <select id="taskStatus" class="task-status-select" aria-label="Статус заявки">
+                            <option value="новая" selected>Новая</option>
+                            <option value="в работе">В работе</option>
+                            <option value="выполнена">Выполнена</option>
                         </select>
                         <button type="submit" class="btn btn-sm">Добавить</button>
                     </div>
                     <span class="task-error" id="taskError" role="alert"></span>
                 </form>
 
-                <div class="tasks-header">
-                    <span class="task-counter" id="taskCounter">Всего задач: 0</span>
-                    <button type="button" class="task-clear-all" id="taskClearAll" hidden>
-                        Удалить все задачи
-                    </button>
-                </div>
-
                 <div class="tasks-toolbar">
-                    <div class="task-filter" role="group" aria-label="Фильтр задач">
-                        <button type="button" class="filter-btn active" data-filter="all">Все</button>
-                        <button type="button" class="filter-btn" data-filter="active">Активные</button>
-                        <button type="button" class="filter-btn" data-filter="done">Выполненные</button>
-                    </div>
-                    <select id="taskSortSelect" class="sort-select" aria-label="Сортировка задач">
-                        <option value="newest">↓ Сначала новые</option>
-                        <option value="oldest">↑ Сначала старые</option>
+                    <input
+                        type="search"
+                        id="taskSearch"
+                        class="task-search"
+                        placeholder="🔍 Поиск по описанию…"
+                        aria-label="Поиск заявок по описанию"
+                        autocomplete="off"
+                        maxlength="100"
+                    >
+                    <select id="taskFilterSelect" class="task-filter-select" aria-label="Фильтр по статусу">
+                        <option value="all">Все статусы</option>
+                        <option value="новая">Новая</option>
+                        <option value="в работе">В работе</option>
+                        <option value="выполнена">Выполнена</option>
                     </select>
                 </div>
 
-                <ul class="task-list" id="taskList"></ul>
+                <div class="task-counters">
+                    <div class="counter-block new">
+                        <span class="counter-label">Новых:</span>
+                        <span class="counter-value" id="counterNew">0</span>
+                    </div>
+                    <div class="counter-block progress">
+                        <span class="counter-label">В работе:</span>
+                        <span class="counter-value" id="counterInProgress">0</span>
+                    </div>
+                    <div class="counter-block done">
+                        <span class="counter-label">Выполнено:</span>
+                        <span class="counter-value" id="counterDone">0</span>
+                    </div>
+                </div>
+
+                <div class="task-table-wrapper" id="taskTableWrapper">
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Описание</th>
+                                <th>Статус</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskTableBody"></tbody>
+                    </table>
+                </div>
+                <p class="task-empty" id="taskEmpty">Пока нет заявок — добавьте первую ✨</p>
             </section>
 
             <div class="actions">

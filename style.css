@@ -42,25 +42,20 @@
     --error-bg: rgba(248, 113, 113, 0.08);
     --error-border: rgba(248, 113, 113, 0.6);
     --hint-color: #8b8ba7;
-    --priority-high-text: #dc2626;
-    --priority-high-bg: rgba(220, 38, 38, 0.12);
-    --priority-high-border: rgba(220, 38, 38, 0.35);
-    --priority-medium-text: #d97706;
-    --priority-medium-bg: rgba(217, 119, 6, 0.12);
-    --priority-medium-border: rgba(217, 119, 6, 0.35);
-    --priority-low-text: #059669;
-    --priority-low-bg: rgba(5, 150, 105, 0.12);
-    --priority-low-border: rgba(5, 150, 105, 0.35);
-    /* Просроченные задачи */
-    --overdue-bg: rgba(239, 68, 68, 0.06);
-    --overdue-border: rgba(239, 68, 68, 0.28);
-    --overdue-hover-bg: rgba(239, 68, 68, 0.1);
-    --overdue-hover-border: rgba(239, 68, 68, 0.5);
-    --overdue-text: #dc2626;
-    --overdue-badge-bg: rgba(239, 68, 68, 0.14);
-    --overdue-badge-border: rgba(239, 68, 68, 0.4);
-    /* ✏️ ПРАВКА 1: фон выпадающих опций в светлой теме */
+    /* Статусы заявок */
+    --status-new-text: #2563eb;
+    --status-new-bg: rgba(37, 99, 235, 0.12);
+    --status-new-border: rgba(37, 99, 235, 0.35);
+    --status-progress-text: #d97706;
+    --status-progress-bg: rgba(217, 119, 6, 0.12);
+    --status-progress-border: rgba(217, 119, 6, 0.35);
+    --status-done-text: #059669;
+    --status-done-bg: rgba(5, 150, 105, 0.12);
+    --status-done-border: rgba(5, 150, 105, 0.35);
+    /* Опции выпадающих списков (фон) */
     --select-option-bg: #ffffff;
+    /* Стрелка выпадающих списков (SVG, тёмная — для светлой темы) */
+    --arrow-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 5 5-5' fill='none' stroke='%23374151' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     color-scheme: light;
 }
 
@@ -107,25 +102,20 @@
     --error-bg: rgba(248, 113, 113, 0.07);
     --error-border: rgba(248, 113, 113, 0.85);
     --hint-color: rgba(255, 255, 255, 0.4);
-    --priority-high-text: #fca5a5;
-    --priority-high-bg: rgba(239, 68, 68, 0.16);
-    --priority-high-border: rgba(239, 68, 68, 0.4);
-    --priority-medium-text: #fcd34d;
-    --priority-medium-bg: rgba(245, 158, 11, 0.16);
-    --priority-medium-border: rgba(245, 158, 11, 0.4);
-    --priority-low-text: #6ee7b7;
-    --priority-low-bg: rgba(16, 185, 129, 0.16);
-    --priority-low-border: rgba(16, 185, 129, 0.4);
-    /* Просроченные задачи */
-    --overdue-bg: rgba(239, 68, 68, 0.08);
-    --overdue-border: rgba(239, 68, 68, 0.35);
-    --overdue-hover-bg: rgba(239, 68, 68, 0.12);
-    --overdue-hover-border: rgba(239, 68, 68, 0.55);
-    --overdue-text: #fca5a5;
-    --overdue-badge-bg: rgba(239, 68, 68, 0.18);
-    --overdue-badge-border: rgba(239, 68, 68, 0.45);
-    /* ✏️ ПРАВКА 2: фон выпадающих опций в тёмной теме */
+    /* Статусы заявок */
+    --status-new-text: #93c5fd;
+    --status-new-bg: rgba(59, 130, 246, 0.16);
+    --status-new-border: rgba(59, 130, 246, 0.4);
+    --status-progress-text: #fcd34d;
+    --status-progress-bg: rgba(245, 158, 11, 0.16);
+    --status-progress-border: rgba(245, 158, 11, 0.4);
+    --status-done-text: #6ee7b7;
+    --status-done-bg: rgba(16, 185, 129, 0.16);
+    --status-done-border: rgba(16, 185, 129, 0.4);
+    /* Опции выпадающих списков (фон) */
     --select-option-bg: #2a2444;
+    /* Стрелка выпадающих списков (SVG, светлая — для тёмной темы) */
+    --arrow-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 5 5-5' fill='none' stroke='%23e5e7eb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     color-scheme: dark;
 }
 
@@ -215,7 +205,7 @@ body {
 .page {
     margin: auto;
     width: 100%;
-    max-width: 560px;
+    max-width: 720px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -373,7 +363,7 @@ h2 {
     transition: color 0.4s ease;
 }
 
-/* ===== Мои задачи ===== */
+/* ===== Мои заявки ===== */
 .task-form {
     display: flex;
     flex-direction: column;
@@ -411,7 +401,7 @@ h2 {
     border-color: var(--error-border);
     box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
 }
-.task-priority {
+.task-status-select {
     flex-shrink: 0;
     padding: 12px 28px 12px 14px;
     font-family: inherit;
@@ -423,14 +413,15 @@ h2 {
     cursor: pointer;
     transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.4s ease;
 }
-.task-priority:focus {
+.task-status-select:focus {
     outline: none;
     border-color: rgba(168, 85, 247, 0.75);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
 }
-/* ✏️ ПРАВКА 3: явный фон/цвет для опций — иначе в тёмной теме текст не виден */
-.task-priority option,
-.sort-select option {
+/* Явный фон/цвет для опций — иначе в тёмной теме текст не виден */
+.task-status-select option,
+.task-filter-select option,
+.row-status-select option {
     background-color: var(--select-option-bg);
     color: var(--input-text);
 }
@@ -454,90 +445,50 @@ h2 {
     opacity: 1;
 }
 
-.tasks-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-    text-align: left;
-}
-.task-counter {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--skill-name);
-    transition: color 0.4s ease;
-}
-.task-clear-all {
-    padding: 6px 14px;
-    font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #fff;
-    background: linear-gradient(135deg, #ec4899, #f43f5e);
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.5);
-}
-.task-clear-all:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px -4px rgba(244, 63, 94, 0.75);
-}
-.task-clear-all:active { transform: translateY(0); }
-.task-clear-all:focus-visible { outline: 2px solid rgba(244, 63, 94, 0.7); outline-offset: 2px; }
-.task-clear-all[hidden] { display: none; }
-
-/* Тулбар: фильтр + сортировка */
+/* Тулбар: поиск + фильтр */
 .tasks-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
     text-align: left;
 }
-.task-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.filter-btn {
-    padding: 7px 14px;
+
+/* Поле поиска */
+.task-search {
+    flex: 1;
+    min-width: 160px;
+    padding: 8px 14px;
     font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--skill-name);
-    background: var(--skill-bg);
-    border: 1px solid var(--skill-border);
+    font-size: 0.82rem;
+    color: var(--input-text);
+    background: var(--btn-secondary-bg);
+    border: 1px solid var(--btn-secondary-border);
     border-radius: 999px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.4s ease;
+}
+.task-search::placeholder { color: var(--input-placeholder); }
+.task-search:hover {
+    background: var(--btn-secondary-hover-bg);
+    border-color: var(--btn-secondary-hover-border);
+}
+.task-search:focus {
+    outline: none;
+    border-color: rgba(168, 85, 247, 0.75);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+/* Убираем синий нативный крестик у type="search" в WebKit/Blink — оставляем свой вид */
+.task-search::-webkit-search-cancel-button {
     cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-.filter-btn:hover {
-    background: var(--skill-hover-bg);
-    border-color: var(--skill-hover-border);
-}
-.filter-btn.active {
-    color: #fff;
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    border-color: transparent;
-    box-shadow: 0 4px 12px -4px rgba(139, 92, 246, 0.6);
-}
-.filter-btn:focus-visible {
-    outline: 2px solid rgba(168, 85, 247, 0.9);
-    outline-offset: 2px;
 }
 
-/* Выпадающий список сортировки */
-.sort-select {
+.task-filter-select {
     padding: 8px 28px 8px 14px;
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--btn-secondary-text);
     background: var(--btn-secondary-bg);
@@ -548,28 +499,172 @@ h2 {
     -webkit-backdrop-filter: blur(12px);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.4s ease, box-shadow 0.2s ease;
 }
-.sort-select:hover {
+.task-filter-select:hover {
     background: var(--btn-secondary-hover-bg);
     border-color: var(--btn-secondary-hover-border);
 }
-.sort-select:focus {
+.task-filter-select:focus {
     outline: none;
     border-color: rgba(168, 85, 247, 0.75);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
 }
 
-.task-list {
-    list-style: none;
+/* ===== Счётчики ===== */
+.task-counters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.counter-block {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    text-align: left;
-}
-.task-list:empty::before {
-    content: attr(data-empty);
-    display: block;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: var(--skill-bg);
+    border: 1px solid var(--skill-border);
     text-align: center;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+.counter-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--hint-color);
+    line-height: 1.2;
+    transition: color 0.4s ease;
+}
+.counter-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.4s ease;
+}
+.counter-block.new .counter-value { color: var(--status-new-text); }
+.counter-block.progress .counter-value { color: var(--status-progress-text); }
+.counter-block.done .counter-value { color: var(--status-done-text); }
+
+/* ===== Таблица заявок ===== */
+.task-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid var(--skill-border);
+    background: var(--skill-bg);
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+.task-table-wrapper[hidden] { display: none; }
+
+.task-table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+.task-table th {
+    padding: 11px 12px;
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--h2-label);
+    border-bottom: 2px solid var(--skill-border);
+    white-space: nowrap;
+    transition: color 0.4s ease, border-color 0.4s ease;
+}
+.task-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--skill-border);
+    vertical-align: middle;
+    transition: border-color 0.4s ease;
+}
+.task-row:last-child td { border-bottom: none; }
+.task-row:hover { background: var(--skill-hover-bg); }
+.task-row { transition: background 0.2s ease; }
+
+.task-cell-num {
+    width: 44px;
+    text-align: center;
+    color: var(--hint-color);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.task-cell-title {
+    color: var(--skill-name);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+.task-cell-status {
+    width: 130px;
+}
+.task-cell-date {
+    color: var(--hint-color);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.4s ease;
+}
+.task-cell-actions {
+    width: 100px;
+    text-align: right;
+}
+
+/* ===== Статус-select в строке таблицы ===== */
+.row-status-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    padding: 6px 26px 6px 12px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    background-color: var(--skill-bg);
+    background-image: var(--arrow-svg);
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    background-size: 10px 6px;
+    color: var(--skill-name);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.4s ease;
+}
+.row-status-select.status-new {
+    color: var(--status-new-text);
+    background-color: var(--status-new-bg);
+    border-color: var(--status-new-border);
+}
+.row-status-select.status-progress {
+    color: var(--status-progress-text);
+    background-color: var(--status-progress-bg);
+    border-color: var(--status-progress-border);
+}
+.row-status-select.status-done {
+    color: var(--status-done-text);
+    background-color: var(--status-done-bg);
+    border-color: var(--status-done-border);
+}
+.row-status-select:hover {
+    border-color: var(--skill-hover-border);
+    box-shadow: 0 4px 12px -4px rgba(139, 92, 246, 0.4);
+}
+.row-status-select:focus-visible {
+    outline: 2px solid rgba(168, 85, 247, 0.9);
+    outline-offset: 2px;
+}
+
+/* ===== Пустое состояние таблицы ===== */
+.task-empty {
+    margin-top: 12px;
     padding: 18px 14px;
+    text-align: center;
     font-size: 0.88rem;
     font-style: italic;
     color: var(--hint-color);
@@ -577,215 +672,14 @@ h2 {
     border-radius: 12px;
     transition: color 0.4s ease, border-color 0.4s ease;
 }
+.task-empty[hidden] { display: none; }
 
-.task-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--skill-bg);
-    border: 1px solid var(--skill-border);
-    transition: background 0.3s ease, border-color 0.3s ease;
-}
-.task-item.task-item-new {
-    animation: taskIn 0.3s ease-out;
-}
-@keyframes taskIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: none; }
-}
-.task-item:hover {
-    background: var(--skill-hover-bg);
-    border-color: var(--skill-hover-border);
-}
-
-/* 🔴 Просроченная задача (старше 7 дней и не выполнена) */
-.task-item.overdue {
-    background: var(--overdue-bg);
-    border-color: var(--overdue-border);
-    border-left: 3px solid var(--overdue-text);
-}
-.task-item.overdue:hover {
-    background: var(--overdue-hover-bg);
-    border-color: var(--overdue-hover-border);
-    border-left-color: var(--overdue-text);
-}
-
-/* Квадратик-чекбокс */
-.task-check {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    position: relative;
-    cursor: pointer;
-    border-radius: 6px;
-    border: 2px solid var(--skill-border);
-    background: var(--input-bg);
-    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-}
-.task-check:hover {
-    border-color: var(--skill-hover-border);
-    transform: scale(1.06);
-}
-.task-check:checked {
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    border-color: transparent;
-    box-shadow: 0 4px 12px -4px rgba(139, 92, 246, 0.7);
-}
-.task-check:checked::after {
-    content: '';
-    position: absolute;
-    top: 44%;
-    left: 50%;
-    width: 5px;
-    height: 10px;
-    border: solid #fff;
-    border-width: 0 2.5px 2.5px 0;
-    transform: translate(-50%, -50%) rotate(45deg);
-}
-.task-check:focus-visible {
-    outline: 2px solid rgba(168, 85, 247, 0.9);
-    outline-offset: 2px;
-}
-
-/* Обёртка: заголовок с текстом+приоритетом, ниже — дата и «сколько прошло» */
-.task-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.task-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.task-text {
-    flex: 1;
-    min-width: 0;
-    font-size: 0.93rem;
-    line-height: 1.5;
-    color: var(--skill-name);
-    word-break: break-word;
-    cursor: pointer;
-    user-select: none;
-    transition: color 0.3s ease, opacity 0.3s ease;
-}
-.task-text.done {
-    text-decoration: line-through;
-    color: var(--hint-color);
-    opacity: 0.65;
-}
-
-/* Цветная метка приоритета */
-.task-priority-badge {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: capitalize;
-    letter-spacing: 0.03em;
-    border-radius: 999px;
-    line-height: 1.4;
-    white-space: nowrap;
-}
-.task-priority-badge.priority-high {
-    color: var(--priority-high-text);
-    background: var(--priority-high-bg);
-    border: 1px solid var(--priority-high-border);
-}
-.task-priority-badge.priority-medium {
-    color: var(--priority-medium-text);
-    background: var(--priority-medium-bg);
-    border: 1px solid var(--priority-medium-border);
-}
-.task-priority-badge.priority-low {
-    color: var(--priority-low-text);
-    background: var(--priority-low-bg);
-    border: 1px solid var(--priority-low-border);
-}
-
-/* Дата + «сколько прошло» + метка «просрочено» */
-.task-date-row {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-}
-.task-date {
-    font-size: 0.72rem;
-    line-height: 1.3;
-    color: var(--hint-color);
-    font-variant-numeric: tabular-nums;
-    transition: color 0.4s ease;
-}
-.task-ago {
-    font-size: 0.72rem;
-    line-height: 1.3;
-    color: var(--hint-color);
-    font-variant-numeric: tabular-nums;
-    transition: color 0.3s ease, font-weight 0.3s ease;
-}
-/* Если задача выполнена — «сколько прошло» не показываем */
-.task-item.is-done .task-ago { display: none; }
-
-/* Метка «Просрочено» — видна только у просроченных задач */
-.task-overdue-badge {
-    display: none;
-    align-items: center;
-    padding: 2px 8px;
-    font-size: 0.66rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--overdue-text);
-    background: var(--overdue-badge-bg);
-    border: 1px solid var(--overdue-badge-border);
-    border-radius: 999px;
-    line-height: 1.5;
-    white-space: nowrap;
-}
-.task-item.overdue .task-overdue-badge {
-    display: inline-flex;
-}
-/* «N дней назад» у просроченной задачи — красный и жирный */
-.task-item.overdue .task-ago {
-    color: var(--overdue-text);
-    font-weight: 600;
-}
-
-/* Поле редактирования */
-.task-edit-input {
-    flex: 1;
-    min-width: 0;
-    padding: 6px 10px;
-    font-family: inherit;
-    font-size: 0.93rem;
-    color: var(--input-text);
-    background: var(--input-bg);
-    border: 1px solid rgba(168, 85, 247, 0.75);
-    border-radius: 8px;
-    outline: none;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.task-edit-input:focus {
-    border-color: rgba(168, 85, 247, 0.95);
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
-}
-
+/* Кнопка «Удалить» */
 .task-delete {
     flex-shrink: 0;
     padding: 6px 14px;
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: #fff;
     background: linear-gradient(135deg, #ec4899, #f43f5e);
@@ -794,6 +688,7 @@ h2 {
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.5);
+    white-space: nowrap;
 }
 .task-delete:hover {
     transform: translateY(-1px);
@@ -1064,9 +959,17 @@ body.no-scroll { overflow: hidden; }
     box-shadow: 0 0 10px rgba(168, 85, 247, 0.9);
 }
 
+@media (max-width: 720px) {
+    .page { max-width: 100%; }
+    .task-table { min-width: 100%; }
+    .task-cell-num { display: none; }
+    .task-table th:nth-child(1),
+    .task-table td:nth-child(1) { display: none; }
+}
+
 @media (max-width: 480px) {
     body { padding: 28px 16px; }
-    .card { padding: 40px 24px 36px; border-radius: 20px; }
+    .card { padding: 40px 20px 32px; border-radius: 20px; }
     h1 { font-size: 2rem; }
     .avatar { width: 84px; height: 84px; }
     .blob { filter: blur(60px); }
@@ -1077,10 +980,16 @@ body.no-scroll { overflow: hidden; }
     .task-input-row { flex-wrap: wrap; }
     .task-input { flex-basis: 100%; }
     .btn-sm { flex: 1; }
-    .task-priority { flex: 1; }
-    .tasks-toolbar { flex-direction: column; align-items: stretch; }
-    .task-filter { justify-content: center; }
-    .sort-select { width: 100%; }
+    .task-status-select { flex: 1; }
+    .task-search { flex-basis: 100%; }
+    .task-filter-select { flex-basis: 100%; width: 100%; }
+    .task-counters { gap: 6px; }
+    .counter-label { font-size: 0.6rem; }
+    .counter-value { font-size: 1.1rem; }
+    .task-table { font-size: 0.78rem; }
+    .task-table th, .task-table td { padding: 9px 8px; }
+    .row-status-select { font-size: 0.75rem; padding: 5px 22px 5px 9px; background-size: 8px 5px; }
+    .task-delete { padding: 5px 10px; font-size: 0.72rem; }
     .modal { padding: 32px 22px 26px; border-radius: 20px; }
     .modal-title { font-size: 1.3rem; }
     .theme-toggle { top: 14px; right: 14px; width: 42px; height: 42px; }
@@ -1088,16 +997,13 @@ body.no-scroll { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .blob, .particle, .avatar, .card, .card::before, .modal::before,
-    .task-item.task-item-new { animation: none !important; }
+    .blob, .particle, .avatar, .card, .card::before, .modal::before { animation: none !important; }
     .skill, .btn, .modal, .modal-overlay, .modal-close, .thanks,
     .greeting, .greeting-clear, .field-error, .name-hint, .task-error,
     .theme-toggle, .card, .footer, .subtitle, h2, .about p,
     .skill-name, .field label, .field input, .field textarea, .btn-secondary,
-    .task-item, .task-delete, .task-input, .task-check, .task-clear-all, .task-text,
-    .task-date, .task-ago, .task-date-row, .task-edit-input,
-    .task-overdue-badge,
-    .task-list:empty::before, .bg, .filter-btn, .sort-select,
-    .task-priority, .task-priority-badge
-    { transition: none !important; }
+    .task-input, .task-status-select, .task-filter-select, .task-search, .task-delete,
+    .row-status-select, .counter-block, .counter-label, .counter-value,
+    .task-table th, .task-table td, .task-cell-date, .task-row, .task-empty,
+    .bg { transition: none !important; }
 }
