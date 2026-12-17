@@ -457,7 +457,7 @@
             opacity: 1;
         }
 
-        /* Тулбар: поиск + фильтр + выгрузка */
+        /* Тулбар: поиск + фильтр + выгрузка + загрузка */
         .tasks-toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -519,7 +519,7 @@
             box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
         }
 
-        /* Кнопка выгрузки CSV */
+        /* Кнопка выгрузки CSV (зелёная) */
         .csv-export-btn {
             padding: 8px 16px;
             font-family: inherit;
@@ -532,24 +532,60 @@
             cursor: pointer;
             white-space: nowrap;
             box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.6);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.4s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .csv-export-btn:hover {
             transform: translateY(-1px);
             box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.8);
         }
-        .csv-export-btn:active {
-            transform: translateY(0);
-        }
+        .csv-export-btn:active { transform: translateY(0); }
         .csv-export-btn:focus-visible {
             outline: 2px solid rgba(16, 185, 129, 0.9);
             outline-offset: 2px;
         }
-        .csv-export-btn:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+
+        /* Кнопка загрузки CSV (циан/синяя — визуально отличима от выгрузки) */
+        .csv-import-btn {
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            border: 1px solid transparent;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px -4px rgba(6, 182, 212, 0.6);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .csv-import-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -4px rgba(6, 182, 212, 0.8);
+        }
+        .csv-import-btn:active { transform: translateY(0); }
+        .csv-import-btn:focus-visible {
+            outline: 2px solid rgba(6, 182, 212, 0.9);
+            outline-offset: 2px;
+        }
+
+        /* Сообщение о результате импорта CSV */
+        .import-message {
+            margin: 0 0 12px;
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            text-align: center;
+            color: var(--error-color);
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            border-radius: 10px;
+        }
+        .import-message[hidden] { display: none; }
+        .import-message.success {
+            color: var(--status-done-text);
+            background: var(--status-done-bg);
+            border-color: var(--status-done-border);
         }
 
         /* ===== Счётчики ===== */
@@ -642,9 +678,7 @@
             word-break: break-word;
             overflow-wrap: anywhere;
         }
-        .task-cell-status {
-            width: 130px;
-        }
+        .task-cell-status { width: 130px; }
         .task-cell-date {
             color: var(--hint-color);
             font-size: 0.78rem;
@@ -1025,7 +1059,8 @@
             .task-status-select { flex: 1; }
             .task-search { flex-basis: 100%; }
             .task-filter-select { flex-basis: 100%; width: 100%; }
-            .csv-export-btn { flex-basis: 100%; width: 100%; }
+            .csv-export-btn,
+            .csv-import-btn { flex-basis: 100%; width: 100%; }
             .task-counters { gap: 6px; }
             .counter-label { font-size: 0.6rem; }
             .counter-value { font-size: 1.1rem; }
@@ -1046,7 +1081,7 @@
             .theme-toggle, .card, .footer, .subtitle, h2, .about p,
             .skill-name, .field label, .field input, .field textarea, .btn-secondary,
             .task-input, .task-status-select, .task-filter-select, .task-search, .task-delete,
-            .csv-export-btn,
+            .csv-export-btn, .csv-import-btn,
             .row-status-select, .counter-block, .counter-label, .counter-value,
             .task-table th, .task-table td, .task-cell-date, .task-row, .task-empty,
             .bg { transition: none !important; }
@@ -1166,7 +1201,16 @@
                             title="Скачать все заявки в формате CSV">
                         ⬇ Выгрузить в CSV
                     </button>
+                    <button type="button" id="csvImportBtn" class="csv-import-btn"
+                            title="Загрузить заявки из файла CSV">
+                        ⬆ Загрузить из CSV
+                    </button>
+                    <!-- Скрытое поле выбора файла: активируется программно из кнопки выше -->
+                    <input type="file" accept=".csv" id="csvInput" style="display:none">
                 </div>
+
+                <!-- Сообщение о результате импорта CSV -->
+                <p class="import-message" id="importMessage" role="status" aria-live="polite" hidden></p>
 
                 <div class="task-counters">
                     <div class="counter-block new">
@@ -1501,7 +1545,7 @@
         });
 
         /* =========================================================
-           8. Мои заявки — таблица с поиском, фильтром, счётчиками и CSV
+           8. Мои заявки — таблица с поиском, фильтром, счётчиками
            ========================================================= */
         const TASKS_KEY = 'tasks';
         const STATUSES  = ['новая', 'в работе', 'выполнена'];
@@ -1527,6 +1571,9 @@
         const taskSearch          = document.getElementById('taskSearch');
         const taskFilterSelect    = document.getElementById('taskFilterSelect');
         const csvExportBtn        = document.getElementById('csvExportBtn');
+        const csvImportBtn        = document.getElementById('csvImportBtn');
+        const csvInput            = document.getElementById('csvInput');
+        const importMessage       = document.getElementById('importMessage');
         const taskTableBody       = document.getElementById('taskTableBody');
         const taskTableWrapper    = document.getElementById('taskTableWrapper');
         const taskEmpty           = document.getElementById('taskEmpty');
@@ -1889,22 +1936,17 @@
             const str = String(value ?? '');
             const needsQuotes = /[",\r\n]/.test(str) || /^\s|\s$/.test(str);
             if (!needsQuotes) return str;
-            // Удваиваем кавычки и оборачиваем в кавычки
             return '"' + str.replace(/"/g, '""') + '"';
         }
 
         /**
          * Собирает CSV-строку из всех заявок в хранилище (не только отфильтрованных).
-         * Возвращает { csv, count } — готовый текст и количество строк-заявок.
          */
         function buildCsvText() {
-            // Заголовок таблицы
             const header = ['№', 'Описание', 'Статус', 'Дата создания'];
             const lines = [header.map(csvEscape).join(',')];
 
-            // Собираем заявки НАПРЯМУЮ из localStorage (не из массива tasks),
-            // чтобы точно выгрузить всё, что реально сохранено, даже если
-            // в памяти массив по какой-то причине отличается.
+            // Собираем заявки НАПРЯМУЮ из localStorage
             let stored = [];
             try {
                 const raw = lsGet(TASKS_KEY);
@@ -1916,12 +1958,10 @@
                 stored = [];
             }
 
-            // Если localStorage пуст — падаем на текущий массив (на случай fallback в sessionStorage)
             if (!stored.length) stored = tasks;
 
             stored.forEach(t => {
                 if (!t || typeof t !== 'object') return;
-                // Поддержка и нового (title/status), и старого (text/done) формата
                 const title  = typeof t.title === 'string' ? t.title
                              : (typeof t.text === 'string' ? t.text : '');
                 const status = STATUSES.includes(t.status) ? t.status
@@ -1955,13 +1995,11 @@
             document.body.appendChild(link);
             link.click();
 
-            // Освобождаем память и убираем временный элемент
             setTimeout(() => {
                 URL.revokeObjectURL(url);
                 link.remove();
             }, 0);
 
-            // Короткая визуальная обратная связь
             if (count > 0) {
                 const original = csvExportBtn.textContent;
                 csvExportBtn.textContent = '✅ Скачано (' + count + ')';
@@ -1974,7 +2012,201 @@
         csvExportBtn.addEventListener('click', downloadCsv);
 
         /* =========================================================
-           10. Инициализация
+           10. Загрузка из CSV
+           ========================================================= */
+
+        /**
+         * Разбирает CSV-текст в массив массивов строк.
+         *
+         * Корректно обрабатывает:
+         *  — значения в двойных кавычках (запятые и переносы строк внутри кавычек
+         *    не считаются разделителями);
+         *  — удвоенные кавычки внутри значений («""» → «"»);
+         *  — переводы строк CRLF / LF / CR;
+         *  — BOM в начале файла.
+         *
+         * Возвращает массив строк (каждая строка — массив ячеек).
+         * Это полноценный CSV-парсер по стандарту RFC 4180.
+         */
+        function parseCsv(text) {
+            if (typeof text !== 'string') text = '';
+
+            // Убираем BOM (UTF-8 Byte Order Mark), если он есть в начале файла
+            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+            let i = 0;
+
+            while (i < text.length) {
+                const ch = text[i];
+
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') {
+                            // Удвоенная кавычка — экранированная литеральная кавычка
+                            field += '"';
+                            i += 2;
+                        } else {
+                            // Закрывающая кавычка
+                            inQuotes = false;
+                            i++;
+                        }
+                    } else {
+                        // Всё остальное внутри кавычек — часть значения (включая запятые и \n)
+                        field += ch;
+                        i++;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                        i++;
+                    } else if (ch === ',') {
+                        row.push(field);
+                        field = '';
+                        i++;
+                    } else if (ch === '\r' || ch === '\n') {
+                        // Конец строки (CRLF, CR или LF)
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                        if (ch === '\r' && text[i + 1] === '\n') i += 2;
+                        else i++;
+                    } else {
+                        field += ch;
+                        i++;
+                    }
+                }
+            }
+
+            // Последняя строка, если файл не заканчивается переносом
+            if (field !== '' || row.length > 0) {
+                row.push(field);
+                rows.push(row);
+            }
+
+            return rows;
+        }
+
+        /**
+         * Показывает сообщение о результате импорта CSV.
+         * Само скрывается через 4 секунды.
+         */
+        function showImportMessage(message, isSuccess = false) {
+            importMessage.textContent = message;
+            importMessage.hidden = false;
+            importMessage.classList.toggle('success', !!isSuccess);
+
+            clearTimeout(showImportMessage._timer);
+            showImportMessage._timer = setTimeout(() => {
+                importMessage.hidden = true;
+                importMessage.classList.remove('success');
+            }, 4000);
+        }
+
+        /* Клик по кнопке «Загрузить из CSV» программно открывает файловый диалог */
+        csvImportBtn.addEventListener('click', () => {
+            csvInput.click();
+        });
+
+        /* Обработка выбора файла */
+        csvInput.addEventListener('change', () => {
+            const file = csvInput.files && csvInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                try {
+                    const text = (e && e.target && typeof e.target.result === 'string')
+                        ? e.target.result
+                        : '';
+                    const rows = parseCsv(text);
+
+                    // Ищем строки с данными:
+                    //  — пропускаем первую строку (заголовок: №,Описание,Статус,Дата создания);
+                    //  — пропускаем полностью пустые строки.
+                    const dataRows = rows.filter((r, idx) =>
+                        idx > 0 && r.some(cell => String(cell).trim() !== '')
+                    );
+
+                    if (dataRows.length === 0) {
+                        showImportMessage('Файл пустой или содержит только заголовок', false);
+                        return;
+                    }
+
+                    let imported = 0;
+                    let skipped  = 0;
+
+                    dataRows.forEach(cols => {
+                        // Ожидаемые столбцы:
+                        // [0] — №, [1] — Описание, [2] — Статус, [3] — Дата создания
+                        const titleRaw  = String(cols[1] ?? '').trim();
+                        const statusRaw = String(cols[2] ?? '').trim().toLowerCase();
+                        const dateRaw   = String(cols[3] ?? '').trim();
+
+                        // Без описания импортировать нечего — пропускаем
+                        if (!titleRaw) {
+                            skipped++;
+                            return;
+                        }
+
+                        // Нормализация статуса: принимаем только наши три значения,
+                        // всё остальное → «новая»
+                        let status = 'новая';
+                        if (statusRaw === 'в работе')       status = 'в работе';
+                        else if (statusRaw === 'выполнена') status = 'выполнена';
+
+                        // Нормализация даты: если формат не YYYY-MM-DD — берём сегодняшнюю
+                        let createdAt = makeDate();
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) {
+                            createdAt = dateRaw;
+                        }
+
+                        // Всегда генерируем НОВЫЙ id, чтобы не было конфликтов
+                        // с существующими заявками (даже если в файле был №).
+                        tasks.push({
+                            id: makeNextId(),
+                            title: titleRaw,
+                            status: status,
+                            createdAt: createdAt
+                        });
+                        imported++;
+                    });
+
+                    if (imported === 0) {
+                        showImportMessage('Не удалось импортировать заявки — проверьте формат файла', false);
+                        return;
+                    }
+
+                    saveTasks();
+                    renderList();
+
+                    let msg = 'Импортировано заявок: ' + imported;
+                    if (skipped > 0) msg += ' (пропущено: ' + skipped + ')';
+                    showImportMessage(msg, true);
+                } catch (err) {
+                    showImportMessage('Ошибка при чтении файла: ' + (err && err.message ? err.message : 'неизвестная'), false);
+                } finally {
+                    // Сбрасываем value, чтобы можно было повторно выбрать тот же файл
+                    csvInput.value = '';
+                }
+            };
+
+            reader.onerror = () => {
+                showImportMessage('Не удалось прочитать файл', false);
+                csvInput.value = '';
+            };
+
+            // Читаем файл как текст
+            reader.readAsText(file);
+        });
+
+        /* =========================================================
+           11. Инициализация
            ========================================================= */
         updateGreeting();
         taskFilterSelect.value = 'all';
