@@ -255,6 +255,7 @@ const STATUSES  = ['новая', 'в работе', 'выполнена'];
 let tasks = [];
 let filterStatus = 'all';
 let searchQuery  = '';
+let reportPeriod = 'all';  // 'today' | 'week' | 'month' | 'all'
 
 /* --- DOM-ссылки --- */
 const taskForm            = document.getElementById('taskForm');
@@ -263,12 +264,24 @@ const taskStatus          = document.getElementById('taskStatus');
 const taskError           = document.getElementById('taskError');
 const taskSearch          = document.getElementById('taskSearch');
 const taskFilterSelect    = document.getElementById('taskFilterSelect');
+const csvExportBtn        = document.getElementById('csvExportBtn');
+const csvImportBtn        = document.getElementById('csvImportBtn');
+const csvInput            = document.getElementById('csvInput');
+const importMessage       = document.getElementById('importMessage');
 const taskTableBody       = document.getElementById('taskTableBody');
 const taskTableWrapper    = document.getElementById('taskTableWrapper');
 const taskEmpty           = document.getElementById('taskEmpty');
 const counterNewEl        = document.getElementById('counterNew');
 const counterInProgressEl = document.getElementById('counterInProgress');
 const counterDoneEl       = document.getElementById('counterDone');
+
+/* Отчёт по заявкам */
+const reportPeriodSelect = document.getElementById('reportPeriod');
+const reportTotalEl      = document.getElementById('reportTotal');
+const reportDoneEl       = document.getElementById('reportDone');
+const reportProgressEl   = document.getElementById('reportProgress');
+const reportNewEl        = document.getElementById('reportNew');
+const reportPercentEl    = document.getElementById('reportPercent');
 
 /* --- Утилиты --- */
 function makeDate() {
@@ -406,6 +419,9 @@ function updateCounters() {
     counterNewEl.textContent        = newCount;
     counterInProgressEl.textContent = progressCount;
     counterDoneEl.textContent       = doneCount;
+
+    // Отчёт тоже должен обновляться при любом изменении списка заявок
+    updateReport();
 }
 
 /* --- Пустое состояние --- */
@@ -495,7 +511,7 @@ function createTaskRow(task) {
         statusSelect.className = 'row-status-select status-' + newKey;
         tdStatus.className = 'task-cell task-cell-status status-' + newKey;
         saveTasks();
-        updateCounters();
+        updateCounters();  // ← здесь вызывается и updateReport()
 
         if (filterStatus !== 'all' && task.status !== filterStatus) {
             tr.remove();
@@ -522,7 +538,7 @@ function createTaskRow(task) {
         tasks = tasks.filter(t => t.id !== task.id);
         saveTasks();
         tr.remove();
-        updateCounters();
+        updateCounters();  // ← здесь вызывается и updateReport()
         updateEmptyState();
     });
     tdActions.appendChild(delBtn);
@@ -543,7 +559,7 @@ function renderList() {
     visible.forEach(task => {
         taskTableBody.appendChild(createTaskRow(task));
     });
-    updateCounters();
+    updateCounters();  // ← здесь вызывается и updateReport()
     updateEmptyState();
 }
 
@@ -581,21 +597,17 @@ taskForm.addEventListener('submit', (e) => {
     tasks.push(task);
     saveTasks();
 
-    // Если активный фильтр не совпадает с новой заявкой — показываем «Все»,
-    // чтобы пользователь гарантированно увидел добавленное.
     if (filterStatus !== 'all' && task.status !== filterStatus) {
         filterStatus = 'all';
         taskFilterSelect.value = 'all';
     }
 
-    // Если поиск активен и новая заявка не подходит под запрос — очищаем поиск,
-    // чтобы пользователь увидел результат добавления.
     if (searchQuery && !task.title.toLowerCase().includes(searchQuery.toLowerCase())) {
         searchQuery = '';
         taskSearch.value = '';
     }
 
-    renderList();
+    renderList();  // ← перерисовка + updateCounters() + updateReport()
 
     taskInput.value = '';
     taskStatus.value = 'новая';
@@ -616,9 +628,348 @@ taskSearch.addEventListener('input', () => {
 });
 
 /* =========================================================
-   9. Инициализация
+   9. Выгрузка в CSV
+   ========================================================= */
+
+/**
+ * Экранирует значение по стандарту CSV (RFC 4180):
+ * — если есть запятая, кавычка, перевод строки или ведущие/замыкающие пробелы,
+ *   оборачивает значение в двойные кавычки;
+ * — каждая внутренняя кавычка удваивается.
+ */
+function csvEscape(value) {
+    const str = String(value ?? '');
+    const needsQuotes = /[",\r\n]/.test(str) || /^\s|\s$/.test(str);
+    if (!needsQuotes) return str;
+    return '"' + str.replace(/"/g, '""') + '"';
+}
+
+/**
+ * Собирает CSV-строку из всех заявок в хранилище (не только отфильтрованных).
+ */
+function buildCsvText() {
+    const header = ['№', 'Описание', 'Статус', 'Дата создания'];
+    const lines = [header.map(csvEscape).join(',')];
+
+    // Собираем заявки НАПРЯМУЮ из localStorage
+    let stored = [];
+    try {
+        const raw = lsGet(TASKS_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) stored = parsed;
+        }
+    } catch (e) {
+        stored = [];
+    }
+
+    if (!stored.length) stored = tasks;
+
+    stored.forEach(t => {
+        if (!t || typeof t !== 'object') return;
+        const title  = typeof t.title === 'string' ? t.title
+                     : (typeof t.text === 'string' ? t.text : '');
+        const status = STATUSES.includes(t.status) ? t.status
+                     : (t.done ? 'выполнена' : 'новая');
+        const date   = (typeof t.createdAt === 'string' && t.createdAt)
+                     ? t.createdAt
+                     : '';
+
+        const row = [t.id ?? '', title, status, date];
+        lines.push(row.map(csvEscape).join(','));
+    });
+
+    return { csv: lines.join('\r\n'), count: lines.length - 1 };
+}
+
+/**
+ * Инициирует скачивание файла «заявки.csv».
+ * Использует Blob + URL.createObjectURL + <a download>.
+ */
+function downloadCsv() {
+    const { csv, count } = buildCsvText();
+
+    // BOM (UTF-8) — чтобы Excel корректно открыл кириллицу
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'заявки.csv';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+        link.remove();
+    }, 0);
+
+    if (count > 0) {
+        const original = csvExportBtn.textContent;
+        csvExportBtn.textContent = '✅ Скачано (' + count + ')';
+        setTimeout(() => {
+            csvExportBtn.textContent = original;
+        }, 1600);
+    }
+}
+
+csvExportBtn.addEventListener('click', downloadCsv);
+
+/* =========================================================
+   10. Загрузка из CSV
+   ========================================================= */
+
+/**
+ * Разбирает CSV-текст в массив массивов строк.
+ *
+ * Корректно обрабатывает:
+ *  — значения в двойных кавычках (запятые и переносы строк внутри кавычек
+ *    не считаются разделителями);
+ *  — удвоенные кавычки внутри значений («""» → «"»);
+ *  — переводы строк CRLF / LF / CR;
+ *  — BOM в начале файла.
+ */
+function parseCsv(text) {
+    if (typeof text !== 'string') text = '';
+
+    // Убираем BOM (UTF-8 Byte Order Mark), если он есть в начале файла
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    let i = 0;
+
+    while (i < text.length) {
+        const ch = text[i];
+
+        if (inQuotes) {
+            if (ch === '"') {
+                if (text[i + 1] === '"') {
+                    field += '"';
+                    i += 2;
+                } else {
+                    inQuotes = false;
+                    i++;
+                }
+            } else {
+                field += ch;
+                i++;
+            }
+        } else {
+            if (ch === '"') {
+                inQuotes = true;
+                i++;
+            } else if (ch === ',') {
+                row.push(field);
+                field = '';
+                i++;
+            } else if (ch === '\r' || ch === '\n') {
+                row.push(field);
+                rows.push(row);
+                row = [];
+                field = '';
+                if (ch === '\r' && text[i + 1] === '\n') i += 2;
+                else i++;
+            } else {
+                field += ch;
+                i++;
+            }
+        }
+    }
+
+    if (field !== '' || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+/**
+ * Показывает сообщение о результате импорта CSV.
+ * Само скрывается через 4 секунды.
+ */
+function showImportMessage(message, isSuccess = false) {
+    importMessage.textContent = message;
+    importMessage.hidden = false;
+    importMessage.classList.toggle('success', !!isSuccess);
+
+    clearTimeout(showImportMessage._timer);
+    showImportMessage._timer = setTimeout(() => {
+        importMessage.hidden = true;
+        importMessage.classList.remove('success');
+    }, 4000);
+}
+
+/* Клик по кнопке «Загрузить из CSV» программно открывает файловый диалог */
+csvImportBtn.addEventListener('click', () => {
+    csvInput.click();
+});
+
+/* Обработка выбора файла */
+csvInput.addEventListener('change', () => {
+    const file = csvInput.files && csvInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+        try {
+            const text = (e && e.target && typeof e.target.result === 'string')
+                ? e.target.result
+                : '';
+            const rows = parseCsv(text);
+
+            const dataRows = rows.filter((r, idx) =>
+                idx > 0 && r.some(cell => String(cell).trim() !== '')
+            );
+
+            if (dataRows.length === 0) {
+                showImportMessage('Файл пустой или содержит только заголовок', false);
+                return;
+            }
+
+            let imported = 0;
+            let skipped  = 0;
+
+            dataRows.forEach(cols => {
+                const titleRaw  = String(cols[1] ?? '').trim();
+                const statusRaw = String(cols[2] ?? '').trim().toLowerCase();
+                const dateRaw   = String(cols[3] ?? '').trim();
+
+                if (!titleRaw) {
+                    skipped++;
+                    return;
+                }
+
+                let status = 'новая';
+                if (statusRaw === 'в работе')       status = 'в работе';
+                else if (statusRaw === 'выполнена') status = 'выполнена';
+
+                let createdAt = makeDate();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) {
+                    createdAt = dateRaw;
+                }
+
+                tasks.push({
+                    id: makeNextId(),
+                    title: titleRaw,
+                    status: status,
+                    createdAt: createdAt
+                });
+                imported++;
+            });
+
+            if (imported === 0) {
+                showImportMessage('Не удалось импортировать заявки — проверьте формат файла', false);
+                return;
+            }
+
+            saveTasks();
+            renderList();  // ← перерисует таблицу, обновит счётчики и отчёт
+
+            let msg = 'Импортировано заявок: ' + imported;
+            if (skipped > 0) msg += ' (пропущено: ' + skipped + ')';
+            showImportMessage(msg, true);
+        } catch (err) {
+            showImportMessage('Ошибка при чтении файла: ' + (err && err.message ? err.message : 'неизвестная'), false);
+        } finally {
+            csvInput.value = '';
+        }
+    };
+
+    reader.onerror = () => {
+        showImportMessage('Не удалось прочитать файл', false);
+        csvInput.value = '';
+    };
+
+    reader.readAsText(file);
+});
+
+/* =========================================================
+   11. Отчёт по заявкам
+   ========================================================= */
+
+/**
+ * Возвращает строку «YYYY-MM-DD» начала выбранного периода,
+ * либо null, если период — «За всё время» (без фильтрации).
+ *
+ * Логика:
+ *  — «За сегодня» — сегодняшняя дата;
+ *  — «За неделю»  — сегодня − 7 дней;
+ *  — «За месяц»   — сегодня − 30 дней;
+ *  — «За всё время» — без фильтра.
+ */
+function getPeriodStartIso() {
+    if (reportPeriod === 'all') return null;
+
+    // Локальная полночь сегодняшнего дня
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let daysBack = 0;
+    if (reportPeriod === 'week')  daysBack = 7;
+    else if (reportPeriod === 'month') daysBack = 30;
+
+    // Клонируем сегодня и вычитаем нужное количество дней
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    start.setDate(start.getDate() - daysBack);
+
+    const yyyy = start.getFullYear();
+    const mm   = String(start.getMonth() + 1).padStart(2, '0');
+    const dd   = String(start.getDate()).padStart(2, '0');
+    return yyyy + '-' + mm + '-' + dd;
+}
+
+/**
+ * Возвращает список заявок, попадающих в выбранный период отчёта.
+ * Фильтрация по createdAt — сравниваем строки «YYYY-MM-DD» лексикографически,
+ * что эквивалентно хронологическому порядку.
+ */
+function getReportTasks() {
+    const startIso = getPeriodStartIso();
+    if (!startIso) return tasks.slice();
+    return tasks.filter(t => t.createdAt >= startIso);
+}
+
+/**
+ * Пересчитывает сводку и обновляет значения в DOM.
+ * Включает процент выполненных от общего числа за период.
+ */
+function updateReport() {
+    const list = getReportTasks();
+
+    const total    = list.length;
+    const done     = list.filter(t => t.status === 'выполнена').length;
+    const progress = list.filter(t => t.status === 'в работе').length;
+    const newCount = list.filter(t => t.status === 'новая').length;
+
+    // Процент выполненных от общего числа за период.
+    // При total = 0 показываем «0%» (без деления на ноль / NaN).
+    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    reportTotalEl.textContent    = total;
+    reportDoneEl.textContent     = done;
+    reportProgressEl.textContent = progress;
+    reportNewEl.textContent      = newCount;
+    reportPercentEl.textContent  = percent + '%';
+}
+
+/* При смене периода — пересчитываем отчёт */
+reportPeriodSelect.addEventListener('change', () => {
+    const v = reportPeriodSelect.value;
+    reportPeriod = (v === 'today' || v === 'week' || v === 'month' || v === 'all') ? v : 'all';
+    updateReport();
+});
+
+/* =========================================================
+   12. Инициализация
    ========================================================= */
 updateGreeting();
 taskFilterSelect.value = 'all';
+reportPeriodSelect.value = 'all';
 tasks = loadTasks();
-renderList();
+renderList();  // ← здесь же updateCounters() и updateReport()

@@ -42,7 +42,6 @@
     --error-bg: rgba(248, 113, 113, 0.08);
     --error-border: rgba(248, 113, 113, 0.6);
     --hint-color: #8b8ba7;
-    /* Статусы заявок */
     --status-new-text: #2563eb;
     --status-new-bg: rgba(37, 99, 235, 0.12);
     --status-new-border: rgba(37, 99, 235, 0.35);
@@ -52,9 +51,7 @@
     --status-done-text: #059669;
     --status-done-bg: rgba(5, 150, 105, 0.12);
     --status-done-border: rgba(5, 150, 105, 0.35);
-    /* Опции выпадающих списков (фон) */
     --select-option-bg: #ffffff;
-    /* Стрелка выпадающих списков (SVG, тёмная — для светлой темы) */
     --arrow-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 5 5-5' fill='none' stroke='%23374151' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     color-scheme: light;
 }
@@ -102,7 +99,6 @@
     --error-bg: rgba(248, 113, 113, 0.07);
     --error-border: rgba(248, 113, 113, 0.85);
     --hint-color: rgba(255, 255, 255, 0.4);
-    /* Статусы заявок */
     --status-new-text: #93c5fd;
     --status-new-bg: rgba(59, 130, 246, 0.16);
     --status-new-border: rgba(59, 130, 246, 0.4);
@@ -112,9 +108,7 @@
     --status-done-text: #6ee7b7;
     --status-done-bg: rgba(16, 185, 129, 0.16);
     --status-done-border: rgba(16, 185, 129, 0.4);
-    /* Опции выпадающих списков (фон) */
     --select-option-bg: #2a2444;
-    /* Стрелка выпадающих списков (SVG, светлая — для тёмной темы) */
     --arrow-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 5 5-5' fill='none' stroke='%23e5e7eb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     color-scheme: dark;
 }
@@ -418,9 +412,9 @@ h2 {
     border-color: rgba(168, 85, 247, 0.75);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
 }
-/* Явный фон/цвет для опций — иначе в тёмной теме текст не виден */
 .task-status-select option,
 .task-filter-select option,
+.report-select option,
 .row-status-select option {
     background-color: var(--select-option-bg);
     color: var(--input-text);
@@ -445,7 +439,7 @@ h2 {
     opacity: 1;
 }
 
-/* Тулбар: поиск + фильтр */
+/* Тулбар: поиск + фильтр + выгрузка + загрузка */
 .tasks-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -455,7 +449,6 @@ h2 {
     text-align: left;
 }
 
-/* Поле поиска */
 .task-search {
     flex: 1;
     min-width: 160px;
@@ -480,7 +473,6 @@ h2 {
     border-color: rgba(168, 85, 247, 0.75);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
 }
-/* Убираем синий нативный крестик у type="search" в WebKit/Blink — оставляем свой вид */
 .task-search::-webkit-search-cancel-button {
     cursor: pointer;
 }
@@ -507,6 +499,75 @@ h2 {
     outline: none;
     border-color: rgba(168, 85, 247, 0.75);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+/* Кнопка выгрузки CSV (зелёная) */
+.csv-export-btn {
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.csv-export-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.8);
+}
+.csv-export-btn:active { transform: translateY(0); }
+.csv-export-btn:focus-visible {
+    outline: 2px solid rgba(16, 185, 129, 0.9);
+    outline-offset: 2px;
+}
+
+/* Кнопка загрузки CSV (циан/синяя) */
+.csv-import-btn {
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #06b6d4, #0891b2);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px -4px rgba(6, 182, 212, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.csv-import-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(6, 182, 212, 0.8);
+}
+.csv-import-btn:active { transform: translateY(0); }
+.csv-import-btn:focus-visible {
+    outline: 2px solid rgba(6, 182, 212, 0.9);
+    outline-offset: 2px;
+}
+
+/* Сообщение о результате импорта CSV */
+.import-message {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--error-color);
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    border-radius: 10px;
+}
+.import-message[hidden] { display: none; }
+.import-message.success {
+    color: var(--status-done-text);
+    background: var(--status-done-bg);
+    border-color: var(--status-done-border);
 }
 
 /* ===== Счётчики ===== */
@@ -599,9 +660,7 @@ h2 {
     word-break: break-word;
     overflow-wrap: anywhere;
 }
-.task-cell-status {
-    width: 130px;
-}
+.task-cell-status { width: 130px; }
 .task-cell-date {
     color: var(--hint-color);
     font-size: 0.78rem;
@@ -674,7 +733,6 @@ h2 {
 }
 .task-empty[hidden] { display: none; }
 
-/* Кнопка «Удалить» */
 .task-delete {
     flex-shrink: 0;
     padding: 6px 14px;
@@ -696,6 +754,112 @@ h2 {
 }
 .task-delete:active { transform: translateY(0); }
 .task-delete:focus-visible { outline: 2px solid rgba(244, 63, 94, 0.7); outline-offset: 2px; }
+
+/* ===== Отчёт по заявкам ===== */
+.report {
+    margin-top: 24px;
+    padding: 20px 22px 22px;
+    border-radius: 18px;
+    background: var(--skill-bg);
+    border: 1px solid var(--skill-border);
+    text-align: left;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+.report-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--h2-label);
+    margin-bottom: 14px;
+    text-align: center;
+    transition: color 0.4s ease;
+}
+.report-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.report-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--hint-color);
+    transition: color 0.4s ease;
+}
+.report-select {
+    padding: 8px 28px 8px 14px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--btn-secondary-text);
+    background: var(--btn-secondary-bg);
+    border: 1px solid var(--btn-secondary-border);
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.4s ease, box-shadow 0.2s ease;
+}
+.report-select:hover {
+    background: var(--btn-secondary-hover-bg);
+    border-color: var(--btn-secondary-hover-border);
+}
+.report-select:focus {
+    outline: none;
+    border-color: rgba(168, 85, 247, 0.75);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+.report-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+.report-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--skill-border);
+    font-size: 0.88rem;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+.report-text {
+    color: var(--skill-name);
+    line-height: 1.4;
+    transition: color 0.4s ease;
+}
+.report-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    transition: color 0.4s ease;
+}
+.report-item-total .report-value { color: var(--h2-label); }
+.report-item-done .report-value { color: var(--status-done-text); }
+.report-item-progress .report-value { color: var(--status-progress-text); }
+.report-item-new .report-value { color: var(--status-new-text); }
+
+/* Пункт «Процент выполненных» — на всю ширину и с градиентным значением */
+.report-item-percent {
+    grid-column: 1 / -1;
+}
+.report-item-percent .report-value {
+    font-size: 1.6rem;
+    background: var(--heading-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
 
 /* ===== Кнопки ===== */
 .actions {
@@ -983,6 +1147,8 @@ body.no-scroll { overflow: hidden; }
     .task-status-select { flex: 1; }
     .task-search { flex-basis: 100%; }
     .task-filter-select { flex-basis: 100%; width: 100%; }
+    .csv-export-btn,
+    .csv-import-btn { flex-basis: 100%; width: 100%; }
     .task-counters { gap: 6px; }
     .counter-label { font-size: 0.6rem; }
     .counter-value { font-size: 1.1rem; }
@@ -990,6 +1156,12 @@ body.no-scroll { overflow: hidden; }
     .task-table th, .task-table td { padding: 9px 8px; }
     .row-status-select { font-size: 0.75rem; padding: 5px 22px 5px 9px; background-size: 8px 5px; }
     .task-delete { padding: 5px 10px; font-size: 0.72rem; }
+    /* Отчёт на узких экранах — в одну колонку */
+    .report { padding: 16px 14px 18px; }
+    .report-list { grid-template-columns: 1fr; }
+    .report-item { padding: 10px 12px; font-size: 0.82rem; }
+    .report-value { font-size: 1.05rem; }
+    .report-item-percent .report-value { font-size: 1.35rem; }
     .modal { padding: 32px 22px 26px; border-radius: 20px; }
     .modal-title { font-size: 1.3rem; }
     .theme-toggle { top: 14px; right: 14px; width: 42px; height: 42px; }
@@ -1003,7 +1175,10 @@ body.no-scroll { overflow: hidden; }
     .theme-toggle, .card, .footer, .subtitle, h2, .about p,
     .skill-name, .field label, .field input, .field textarea, .btn-secondary,
     .task-input, .task-status-select, .task-filter-select, .task-search, .task-delete,
+    .csv-export-btn, .csv-import-btn,
     .row-status-select, .counter-block, .counter-label, .counter-value,
     .task-table th, .task-table td, .task-cell-date, .task-row, .task-empty,
+    .report, .report-title, .report-label, .report-select, .report-item,
+    .report-text, .report-value,
     .bg { transition: none !important; }
 }
